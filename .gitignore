@@ -1,0 +1,58 @@
+# Archivos auxiliares principales de LaTeX y MiKTeX
+*.aux
+*.lof
+*.log
+*.lot
+*.fls
+*.out
+*.toc
+*.fmt
+*.fot
+*.cb
+*.cb2
+*.nav
+*.snm
+*.vrb
+*.brf
+
+# Archivos de bibliografía (BibTeX / Biber)
+*.bbl
+*.bcf
+*.blg
+*.run.xml
+*-blx.aux
+*-blx.bib
+
+# Herramientas de compilación (latexmk, synctex, etc.)
+*.fdb_latexmk
+*.synctex
+*.synctex.gz
+*.synctex.gz(busy)
+*.pdfsync
+
+# Documentos intermedios y de salida (opcional: comenta la línea de .pdf si deseas versionar tu PDF final)
+*.dvi
+*.xdv
+
+# Archivos de índices, glosarios y paquetes especiales
+*.acn
+*.acr
+*.alg
+*.idx
+*.ilg
+*.ind
+*.ist
+*.glg
+*.glo
+*.gls
+*.xdy
+*.maf
+*.mtc
+*.mtc1
+
+# Archivos de respaldo de editores (TeXstudio, TeXnicCenter, WinEdt, etc.)
+*.bak
+*.sav
+*.tex.backup
+*.tex~
+*~
