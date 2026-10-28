@@ -3,6 +3,12 @@
 \usepackage{amssymb, amsfonts, amsmath}
 \usepackage{color}
 \usepackage{subcaption}
+\usepackage[style=authoryear]{biblatex} % Estilo autor-año
+\addbibresource{referencias.bib}
+\newtheorem{definicion}{Definición}[section] 
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{corollary}{Corollary}[theorem]
+\newtheorem{lemma}[theorem]{Lemma}
 
 \title{Proyecto Asimilación (pending)}
 \author{Samantha Florencia Pueblas Sánchez \\ Isaac Garrido Islas}
@@ -23,9 +29,36 @@
 
 \subsection{Asimilación de datos}
 
-¿Qué es Asimilación de Datos?, la respuesta más simple es que es un método para combinar observaciones con un modelo, con el fin de mejorar las predicciones del mismo modelo. 
+¿Qué es Asimilación de Datos?, la respuesta más simple es que es un método para combinar observaciones con un modelo, con el fin de mejorar las predicciones del mismo modelo. \cite{asch2016data}
 
-El corazón de la asimilación de datos, consiste en en estimar el estado de una variable que no conozco a partir de otra observada, todo este proceso además de manera óptima.
+\begin{definicion}
+    La asimilación de datos se define como un conjunto de técnicas estadísticas que ayudan a mejorar el conocimiento del pasado, presente y futuro de los estados del sistema, unido con datos experimentales y el análisis Teórico del sistema.
+\end{definicion} 
+
+Para representar el sistema físico definimos $\mathbf{x}$ como el vector de estados del sistema a representar. La meta de la asimilación es poder estimar lo mejor posible este vector. 
+
+$$ \mathbf{x} = \begin{pmatrix} x_1 \\ \vdots \\ x_n \end{pmatrix} \in \mathbf{R}^n$$
+
+
+El resultado de esta estimación se denota $x^a$ donde a se refiere al análisis (analysis). El vector que representa la estimación anterior pensada para usarse en el análisis subsecuente se denota $x^b$ donde b se refiere a background. 
+
+
+El sistema de estimación necesita observaciones reales para reducir el error en la estimación del estado del sistema, entonces se define el vector y para las observaciones: 
+
+$$\mathbf{y} = \begin{pmatrix} y_1 \\ \vdots \\ y_p \end{pmatrix} \in \mathbf{R}^p$$
+
+Una complicación que hay a la hora de agregar las observaciones es que hay errores de instrumentación y errores de representación. 
+
+El más común es el error de instrumentación entonces la observaciones se representan de la siguiente manera:
+$$ y = h[x] + \epsilon$$
+
+En la práctica necesitamos un operador que nos ayude a poder comparar con el vector de observaciones con el de estados pues no tienen la misma dimensión, entonces definimos el operador de observaciones
+
+$$H(x), H: \mathbf{R}^n \rightarrow \mathbf{R}^p $$
+
+
+
+El corazón de la asimilación de datos, consiste en en estimar el estado de una variable que no conozco a partir de otra observada, todo este proceso además de manera óptima. 
 
 
 
