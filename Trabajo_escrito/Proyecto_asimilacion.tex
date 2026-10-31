@@ -4,6 +4,8 @@
 \usepackage{color}
 \usepackage{subcaption}
 \usepackage[style=authoryear]{biblatex} % Estilo autor-año
+
+
 \addbibresource{referencias.bib}
 \newtheorem{definicion}{Definición}[section] 
 \newtheorem{theorem}{Theorem}[section]
@@ -121,5 +123,9 @@ Estudiar el comportamiento del modelo de Lorenz-95 acoplado con un mecanismo de 
 \section{Discusión}
 
 \section{Conclusiones}
+
+\clearpage
+\pagestyle{\auxsettings}
+\printbibliography[heading=bibintoc]
 
 \end{document}
