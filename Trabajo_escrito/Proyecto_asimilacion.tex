@@ -361,6 +361,13 @@ Consideremos un ensamble de K realizaciones de $x$, en el tiempo $t-1$, $[x_{1}^
 
 \subsection{Sistemas ODE rígidos}
 
+En el árticulo se usa el módulo de fotoquímica basado en GRS de Azzi et al. (1992). GRS consta de siete reacciones químicas que representan la química atmosférica de la formación de  ozono. Después GRS es juntado con el modelo L95. Las reacciones químicas causan un gran problema para la integración numérica pues estás tienen magnitudes muy diferentes y los problemas empiezan a surgir cuando la magnitud de la derivada aumenta, pero la solución no lo hace. En esta situación, el error puede llegar a ser tan grande que termina deteriorando la solución. Los problemas de valor inicial en los que es probable que esto ocurra se denominan ecuaciones rígidas. \cite{burden2011numerical}
+
+El modelo L95-T y L95-GRS se integrarón con RK4, pero como dijimos antes el modelo L95-GRS es rígido, necesita un integrador implícito, en este caso se usa el integrador semi-implícito Rosenbrock de segundo orden, este modelo al ser semi-implícito se convierte en el paso de mayor consumo de tiempo computacional. 
+
+La solución que se encontró para resolver L95-GRS, es el de hacer programación en paralelo para acortar el tiempo computacional del método semi-implícito o el de programar un método adaptativo que ajuste el paso del integrador dependiendo de las magnitudes.
+
+
 
 
 
@@ -374,7 +381,7 @@ Estudiar el comportamiento del modelo de Lorenz-95 acoplado con un mecanismo de 
 \begin{itemize}
     \item Identificar los parámetros del modelo que deben ajustarse para representar las condiciones de contaminación atmosférica de la Ciudad de México, así como las fuentes de información necesarias para su estimación.
     \item Implementar y ejecutar el modelo mediante el código computacional proporcionado por los autores, considerando los ajustes paramétricos correspondientes al escenario de estudio.
-    \item Aplicar técnicas de asimilación de datos, particularmente el filtro de Kalman por ensambles (EnKF), para estudiar la incorporación de observaciones en la estimación del estado del modelo.
+    \item Aplicar técnicas de asimilación de datos, particularmente el Suavizador de Kalman en Ensamble Iterativo (IEnKS), para estudiar la incorporación de observaciones en la estimación del estado del modelo. %Tengo una duda cual debemos usar, en el árticulo se usa este y el EnKF
     \item Determinar el impacto de incorporar una observación en el desempeño del modelo mediante experimentos numéricos.
     \item Obtener y analizar gráficas similares a las presentadas en la figura 8 del artículo de referencia, con el fin de comparar el comportamiento del modelo bajo las condiciones experimentales consideradas.
 \end{itemize}
@@ -392,5 +399,7 @@ Estudiar el comportamiento del modelo de Lorenz-95 acoplado con un mecanismo de 
 \section{Conclusiones}
 
 \clearpage
+\nocite{*}
+\pagestyle{plain}
 \printbibliography[heading=bibintoc]
 \end{document}
