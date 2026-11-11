@@ -27,18 +27,29 @@
 
 \section{Antecedentes}
 
-%Edward Lorenz....
 
-En 1963 Edward Lorenz  comprendió que necesitaba el caos para entender la irregularidad de la atmósfera (Lorenz, 1993). Es el mérito de Lorenz que una nueva área exista, la teoría del caos. Esté descubrimiento ayudo a explicar uno de los problemas más importantes de la época, el comportamiento caótico del clima. En particular Lorenz mismo escribió que la atmósfera es un sistema caótico basandose en sus estudios de modelos matemáticos. Lo que llevo a la construcción del modelo Lorenz-63, un modelo tridimensional basado en las 7 ecuaciones de Saltzman. Lorentz descubrió que usando este modelo con dos condiciones iniciales diferentes resulta en dos estados completamente distintos. \cite{van2018dynamics}
 
 El clima es caótico, entonces la nueva pregunta es hasta qué punto la atmósfera es realmente predecible. Tenemos dos fuertes limitantes para responder está pregunta; primero, las observaciones del estado del clima son imperfectas; segundo, no somos capaces de formular las leyes reales que rigen el tiempo meteorológico, y cualquier modelo de las mismas es, inevitablemente, una aproximación. \cite{van2018dynamics}
 
+%Error de notación, por el idioma del clima
+
+En 1963 Edward Lorenz  comprendió que necesitaba el caos para entender la irregularidad de la atmósfera (Lorenz, 1993). Es el mérito de Lorenz que una nueva área exista, la teoría del caos. Esté descubrimiento ayudo a explicar uno de los problemas más importantes de la época, el comportamiento caótico del clima. En particular Lorenz mismo escribió que la atmósfera es un sistema caótico basandose en sus estudios de modelos matemáticos. Lo que llevo a la construcción del modelo Lorenz-63, un modelo tridimensional basado en las 7 ecuaciones de Saltzman. Lorentz descubrió que usando este modelo con dos condiciones iniciales diferentes resulta en dos estados completamente distintos. \cite{van2018dynamics}
+
+%Mencionar brevemente que es Lorenz 96, circulo de latitudes, hablar del modelo más a detalle
+
 La predictibilidad de un sistema puede determinarse mediante la tasa a la que un error en el sistema suele crecer o disminuir a medida que aumenta el tiempo (Lorenz, 2006a). El modelo Lorenz-96 se diseño con esto en mente, para investigar el crecimiento del error y como esto afecta a la predicción de la atmósfera. El modelo Lorenz-96 no debe considerarse como un modelo que representa la atmósfera, sino más bien como un modelo conceptual. La simplicidad de este modelo permite profundizar en la comprensión de problemas que resultan difíciles y para después poder solucionar problemas más difíciles.\cite{van2018dynamics}.
+
+%Antecedentes de Asimilación , párrafo de transición 
+
+%Poner un ejemplo, el de como llegar a la luna, del filtro de Kalman.
+
+%Históricamente de Teoría de Control
 
 El árticulo presentado por Boquet y Sakov muestran dos modelos dónde juntan química y meteorología, llamados $L95-GRS$ y $L95-T$, los cuales combinan el sistema caótico de Lorenz-95 con un modelo de química reducida para simular el transporte de contaminantes atmosféricos. Esta herramienta está diseñada para comparar esquemas avanzados de asimilación de datos.
 
+%Para dejar en claro la contribución
 
-
+%section{Justificación}
 
 \section{Marco Teórico}
 
@@ -48,23 +59,25 @@ El árticulo presentado por Boquet y Sakov muestran dos modelos dónde juntan qu
 \subsubsection{Definición y fundamentos}
 \begin{definicion}
     La asimilación de datos se define como un conjunto de técnicas estadísticas que ayudan a mejorar el conocimiento del pasado, presente y futuro de los estados del sistema, unido con datos experimentales y el análisis Teórico del sistema.
-\end{definicion} 
+\end{definicion} \cite{asch2016data}
 
 Partiendo de esto, podemos cuestionar la necesidad de combinar ambos elementos, pues en una primera instancia resulta natural que trabajar sólo con las observaciones o exclusivamente con el modelo puede resultar óptimo (\cite{asch2016data}). El problema es que generalmente no contamos con suficientes observaciones y, si bien es cierto que podemos extrapolarlas y promediarlas a largo plazo, las observaciones siguen sujetas a la precisión de los instrumentos de medición, la cual es limitada. Además, no podemos medir en todos los puntos del espacio, pues existen límites presupuestales y de infraestructura. 
 
 Por otro lado, si quisiéramos trabajar únicamente con el modelo, esto también conllevaría limitaciones, como que las condiciones iniciales pueden ser imprecisas, los parámetros pueden no representar perfectamente la realidad y el propio modelo puede omitir fenómenos físicos. Incluso si el modelo contemplara todo lo anterior, esto se traduciría en cálculos computacionales desmedidos, además de que las propias aproximaciones numéricas utilizadas ya comprenden sus propios márgenes de error.
-
+%Usar más sinónimos 
 Así, al contemplar ambas fuentes de información, complementarlas mutuamente y considerar las incertidumbres de ambas, la asimilación de datos permite hacer predicciones más precisas, pues el modelo permite describir el fenómeno y con las observaciones podemos corregir el comportamiento del modelo.
 
-Con ello, la asimilación de datos constituye la mejor herramienta para combinar de manera óptima toda la información disponible, siempre que se disponga de un modelo numérico y de observaciones de un sistema dinámico.\cite{evensen_data_2022}
+Con ello, la asimilación de datos constituye la mejor herramienta para combinar de manera óptima toda la información disponible, siempre que se disponga de un modelo numérico y de observaciones de un sistema dinámico no lineal. (\cite{evensen_data_2022})
+
+%Cambiar el tono.
 
 \subsubsection{Glosario}
 Algunos de los conceptos y notación matemática que usaremos, provenientes de \cite{asch2016data} son:
 \begin{itemize}
     \item "$\mathbf{a}$" referente a \textit{analysis} es la estimación del estado del sistema obtenida después de incorporar las observaciones disponibles.
     \item "$\mathbf{b}$" referente a \textit{background} o \textit{initial/first guess} es la estimación previa del estado del sistema, antes de incorporar las nuevas observaciones.
-    \item "$\mathbf{f}$" referente a \textit{forecast} o pronóstico es la estimación del estado obtenida al propagar la información previa mediante el modelo dinámico.
-    \item "$\mathbf{o}$" referente a \textit{observation} es la información obtenida mediante mediciones u observaciones del sistema real.
+    \item "$\mathbf{f}$" referente a \textit{forecast} o pronóstico es la estimación del estado obtenida al propagar la información previa mediante el modelo dinámico. %prior
+    \item "$\mathbf{o}$" referente a \textit{observation} es la información obtenida mediante mediciones u observaciones del sistema real. %cacofonía, quitarla.
     \item "$\mathbf{t}$" referente a \textit{true state} es el estado verdadero del sistema, el cual representa la condición real del fenómeno estudiado y que, en general, no se conoce exactamente.
 \end{itemize}
 
@@ -73,9 +86,9 @@ Algunos de los conceptos y notación matemática que usaremos, provenientes de \
 
 Para representar el sistema físico definimos $\mathbf{x}$ como el vector de estados del sistema a representar, es decir, es el conjunto de variables necesarias para describir el sistema en un instante determinado. La meta de la asimilación es poder estimar lo mejor posible este vector: 
 
-$$ \mathbf{x} = \begin{pmatrix} x_1 \\ \vdots \\ x_n \end{pmatrix} \in \mathbf{R}^n$$
+$$ \mathbf{x} = \begin{pmatrix} x_1 \\ \vdots \\ x_n \end{pmatrix} \in \mathbb{R}^n$$
 
-El resultado de esta estimación se denota $x^a$. El vector que representa la estimación anterior pensada para usarse en el análisis subsecuente se denota $x^b$. 
+El resultado de esta estimación se denota $x^a$. El vector que representa la estimación anterior pensada para usarse en el análisis subsecuente se denota $x^b$. %Mejorar este párrafo, en el siguiente ciclo de asimilación, donde n es la cantidad de variables 
 
 Ahora bien, en una primera instancia podemos considerar un modelo discreto que describa cómo evoluciona nuestro sistema del tiempo $t_k$ al tiempo $t_{k+1}$ de la siguiente forma:
 
@@ -87,8 +100,8 @@ donde:
 \begin{itemize}
     \item $\mathbf{x}^f(t_k)$ es el vector de estado pronosticado del modelo en el instante $t_k$, de dimensión $n$.
     \item $\mathbf{M}_{k+1}$ es el operador dinámico que describe la evolución del sistema desde $t_k$ hasta $t_{k+1}$ y que puede depender del tiempo.
-    \item $\mathbf{x}^f(t_{k+1})$ es el vector de estado pronosticado en el siguiente instante.
-\end{itemize}
+    \item $\mathbf{x}^f(t_{k+1})$ es el vector de estado pronosticado en el siguiente instante. 
+\end{itemize} % otra cacofonía
 
 No obstante, tal y como mencionamos anteriormente, para que las estimaciones sean óptimas, necesitamos considerar la incertidumbre del modelo. Así, para considerar estas discrepancias, podemos incorporar un término de error del modelo, obteniendo una formulación más general:
 
@@ -101,10 +114,10 @@ donde:
     \item $\mathbf{x}_k$ es el vector de estado del sistema en el instante $t_k$.
     \item $\mathbf{M}_{k+1}$ es el operador dinámico que describe la evolución del sistema.
     \item $\mathbf{w}_k$ representa el error del modelo durante la propagación del estado, asociado a las aproximaciones e incertidumbres de la representación matemática.
-    \item $\mathbf{x}_{k+1}$ es el vector de estado en el instante siguiente.
+    \item $\mathbf{x}_{k+1}$ es el vector de estado en el instante siguiente. 
 \end{itemize}
 
-Luego, como el sistema de estimación necesita observaciones reales para reducir el error en la estimación del estado del sistema, entonces se define el vector para las observaciones como: 
+Luego, como el sistema de estimación necesita observaciones reales para reducir el error en la estimación del estado del sistema, entonces se define el vector para las observaciones como: %Cambiar el "luego" por "Asimismo". También, cmabiar el primer "estimación" como "asimilación" y luego lo de sistema. También incluir que el p es mucho mayor que el n
 
 $$\mathbf{y} = \begin{pmatrix} y_1 \\ \vdots \\ y_p \end{pmatrix} \in \mathbf{R}^p$$
 
@@ -115,11 +128,11 @@ $$
 donde:
 \begin{itemize}
     \item $y^o$ es el vector de observaciones
-    \item $\mathbf{H}$ es el operador de observaciones, el cual nos ayuda a comparar el vectode de observaciones con el de estados, pues no tienen la misma dimensión, de modo que $H(x), H: \mathbf{R}^n \rightarrow \mathbf{R}^p $
-    \item $\epsilon$ es un proceso de ruido blanco con media cero que representa el error de observación, asociado a la incertidumbre de las mediciones y de su representación.
+    \item $\mathbf{H}$ es el operador de observaciones, el cual nos ayuda a comparar el vectode de observaciones con el de estados, pues no tienen la misma dimensión, de modo que $H(x), H: \mathbf{R}^n \rightarrow \mathbf{R}^p $ %Cambiar el "comparar" a "mapear"
+    \item $\epsilon$ es un proceso de ruido blanco con media cero que representa el error de observación, asociado a la incertidumbre de las mediciones y de su representación. %cambiar la segunda "representación", y considerar el error de representatividad
 \end{itemize}
 
-Asimismo, podemos obtener una formulación general de la forma:
+Asimismo, podemos obtener una formulación general de la forma: %la siguiente formulación general y agregar un párrafo entero explicando de dónde sacamos la información.
 $$
 \mathbf{y}_k = \mathbf{H}_k[\mathbf{x}_k] + \mathbf{v}_k 
 $$
@@ -145,9 +158,9 @@ donde $\mathbf{Q}$ y $\mathbf{R}$ son las matrices de covarianza asociadas que d
 
 
 \subsubsection{Incertidumbre y representación estadística}
-En los sistemas físicos, los modelos matemáticos y las observaciones experimentales no representan de manera exacta el comportamiento del fenómeno estudiado. Esto se debe a que existen distintas fuentes de incertidumbre, como las limitaciones de los instrumentos de medición, las aproximaciones utilizadas para construir los modelos y los errores introducidos durante los procedimientos numéricos.
+En los sistemas físicos, los modelos matemáticos y las observaciones experimentales no representan de manera exacta el comportamiento del fenómeno estudiado. Esto se debe a que existen distintas fuentes de incertidumbre, como las limitaciones de los instrumentos de medición, las aproximaciones utilizadas para construir los modelos y los errores introducidos durante los procedimientos numéricos. %errores resultantes del método numérico.
 
-Por esta razón, en la asimilación de datos no es suficiente con conocer el estado estimado del sistema, sino que también es necesario cuantificar la incertidumbre asociada a dicha estimación. Para ello, se utilizan herramientas estadísticas que permiten describir y representar los errores presentes tanto en el modelo como en las observaciones.
+Por esta razón, en la asimilación de datos no es suficiente con conocer el estado estimado del sistema, sino que también es necesario cuantificar la incertidumbre asociada a dicha estimación. Para ello, se utilizan herramientas estadísticas que permiten describir y representar los errores presentes tanto en el modelo como en las observaciones. %más cacofonías, como con "con conocer". También agregar un anexo para conceptos más "básicos" y poer material que complementa el trabajo pero no es material esencial para el mismo. También agregar lo de bayes.
 \newline
 
 
@@ -276,7 +289,7 @@ Los modelos a trabajar a lo largo del trabajo son $L95-T$ y $L95-GRS$, para pode
 
 
 
-
+% Hacer un salto entre partes, como hablar de los métodos y su clasificación. Explicar porqué vamos a usar el filtro de Kalman, con las hipótesis del trabajo.
 
 
 
