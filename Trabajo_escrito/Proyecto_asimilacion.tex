@@ -44,41 +44,236 @@ El árticulo presentado por Boquet y Sakov muestran dos modelos dónde juntan qu
 
 \subsection{Asimilación de datos}
 
-¿Qué es Asimilación de Datos?, la respuesta más simple es que es un método para combinar observaciones con un modelo, con el fin de mejorar las predicciones del mismo modelo. \cite{asch2016data}
 
+\subsubsection{Definición y fundamentos}
 \begin{definicion}
     La asimilación de datos se define como un conjunto de técnicas estadísticas que ayudan a mejorar el conocimiento del pasado, presente y futuro de los estados del sistema, unido con datos experimentales y el análisis Teórico del sistema.
 \end{definicion} 
 
-La asimilación de datos constituye la mejor herramienta para combinar de manera óptima toda la información disponible, siempre que se disponga de un modelo numérico y de observaciones de un sistema dinámico.\cite{evensen_data_2022}
+Partiendo de esto, podemos cuestionar la necesidad de combinar ambos elementos, pues en una primera instancia resulta natural que trabajar sólo con las observaciones o exclusivamente con el modelo puede resultar óptimo (\cite{asch2016data}). El problema es que generalmente no contamos con suficientes observaciones y, si bien es cierto que podemos extrapolarlas y promediarlas a largo plazo, las observaciones siguen sujetas a la precisión de los instrumentos de medición, la cual es limitada. Además, no podemos medir en todos los puntos del espacio, pues existen límites presupuestales y de infraestructura. 
 
-Para representar el sistema físico definimos $\mathbf{x}$ como el vector de estados del sistema a representar. La meta de la asimilación es poder estimar lo mejor posible este vector. 
+Por otro lado, si quisiéramos trabajar únicamente con el modelo, esto también conllevaría limitaciones, como que las condiciones iniciales pueden ser imprecisas, los parámetros pueden no representar perfectamente la realidad y el propio modelo puede omitir fenómenos físicos. Incluso si el modelo contemplara todo lo anterior, esto se traduciría en cálculos computacionales desmedidos, además de que las propias aproximaciones numéricas utilizadas ya comprenden sus propios márgenes de error.
+
+Así, al contemplar ambas fuentes de información, complementarlas mutuamente y considerar las incertidumbres de ambas, la asimilación de datos permite hacer predicciones más precisas, pues el modelo permite describir el fenómeno y con las observaciones podemos corregir el comportamiento del modelo.
+
+Con ello, la asimilación de datos constituye la mejor herramienta para combinar de manera óptima toda la información disponible, siempre que se disponga de un modelo numérico y de observaciones de un sistema dinámico.\cite{evensen_data_2022}
+
+\subsubsection{Glosario}
+Algunos de los conceptos y notación matemática que usaremos, provenientes de \cite{asch2016data} son:
+\begin{itemize}
+    \item "$\mathbf{a}$" referente a \textit{analysis} es la estimación del estado del sistema obtenida después de incorporar las observaciones disponibles.
+    \item "$\mathbf{b}$" referente a \textit{background} o \textit{initial/first guess} es la estimación previa del estado del sistema, antes de incorporar las nuevas observaciones.
+    \item "$\mathbf{f}$" referente a \textit{forecast} o pronóstico es la estimación del estado obtenida al propagar la información previa mediante el modelo dinámico.
+    \item "$\mathbf{o}$" referente a \textit{observation} es la información obtenida mediante mediciones u observaciones del sistema real.
+    \item "$\mathbf{t}$" referente a \textit{true state} es el estado verdadero del sistema, el cual representa la condición real del fenómeno estudiado y que, en general, no se conoce exactamente.
+\end{itemize}
+
+
+\subsubsection{Formulación matemática del problema}
+
+Para representar el sistema físico definimos $\mathbf{x}$ como el vector de estados del sistema a representar, es decir, es el conjunto de variables necesarias para describir el sistema en un instante determinado. La meta de la asimilación es poder estimar lo mejor posible este vector: 
 
 $$ \mathbf{x} = \begin{pmatrix} x_1 \\ \vdots \\ x_n \end{pmatrix} \in \mathbf{R}^n$$
 
+El resultado de esta estimación se denota $x^a$. El vector que representa la estimación anterior pensada para usarse en el análisis subsecuente se denota $x^b$. 
 
-El resultado de esta estimación se denota $x^a$ donde a se refiere al análisis (analysis). El vector que representa la estimación anterior pensada para usarse en el análisis subsecuente se denota $x^b$ donde b se refiere a background. 
+Ahora bien, en una primera instancia podemos considerar un modelo discreto que describa cómo evoluciona nuestro sistema del tiempo $t_k$ al tiempo $t_{k+1}$ de la siguiente forma:
 
+$$
+\mathbf{x}^f(t_{k+1}) = \mathbf{M}_{k+1}[\mathbf{x}^f(t_k)]
+$$
 
-El sistema de estimación necesita observaciones reales para reducir el error en la estimación del estado del sistema, entonces se define el vector y para las observaciones: 
+donde:
+\begin{itemize}
+    \item $\mathbf{x}^f(t_k)$ es el vector de estado pronosticado del modelo en el instante $t_k$, de dimensión $n$.
+    \item $\mathbf{M}_{k+1}$ es el operador dinámico que describe la evolución del sistema desde $t_k$ hasta $t_{k+1}$ y que puede depender del tiempo.
+    \item $\mathbf{x}^f(t_{k+1})$ es el vector de estado pronosticado en el siguiente instante.
+\end{itemize}
+
+No obstante, tal y como mencionamos anteriormente, para que las estimaciones sean óptimas, necesitamos considerar la incertidumbre del modelo. Así, para considerar estas discrepancias, podemos incorporar un término de error del modelo, obteniendo una formulación más general:
+
+$$
+\mathbf{x}_{k+1} = \mathbf{M}_{k+1}[\mathbf{x}_k] + \mathbf{w}_k
+$$
+
+donde:
+\begin{itemize}
+    \item $\mathbf{x}_k$ es el vector de estado del sistema en el instante $t_k$.
+    \item $\mathbf{M}_{k+1}$ es el operador dinámico que describe la evolución del sistema.
+    \item $\mathbf{w}_k$ representa el error del modelo durante la propagación del estado, asociado a las aproximaciones e incertidumbres de la representación matemática.
+    \item $\mathbf{x}_{k+1}$ es el vector de estado en el instante siguiente.
+\end{itemize}
+
+Luego, como el sistema de estimación necesita observaciones reales para reducir el error en la estimación del estado del sistema, entonces se define el vector para las observaciones como: 
 
 $$\mathbf{y} = \begin{pmatrix} y_1 \\ \vdots \\ y_p \end{pmatrix} \in \mathbf{R}^p$$
 
-Una complicación que hay a la hora de agregar las observaciones es que hay errores de instrumentación y errores de representación. 
+Y a su vez, estas observaciones al tiempo $t_k$ están definidas como:
+$$
+\mathbf{y}^o = \mathbf{H}_k[\mathbf{x}^t(t_k)] + \epsilon^o_k 
+$$
+donde:
+\begin{itemize}
+    \item $y^o$ es el vector de observaciones
+    \item $\mathbf{H}$ es el operador de observaciones, el cual nos ayuda a comparar el vectode de observaciones con el de estados, pues no tienen la misma dimensión, de modo que $H(x), H: \mathbf{R}^n \rightarrow \mathbf{R}^p $
+    \item $\epsilon$ es un proceso de ruido blanco con media cero que representa el error de observación, asociado a la incertidumbre de las mediciones y de su representación.
+\end{itemize}
 
-El más común es el error de instrumentación entonces la observaciones se representan de la siguiente manera:
-$$ y = h[x] + \epsilon$$
+Asimismo, podemos obtener una formulación general de la forma:
+$$
+\mathbf{y}_k = \mathbf{H}_k[\mathbf{x}_k] + \mathbf{v}_k 
+$$
 
-En la práctica necesitamos un operador que nos ayude a poder comparar con el vector de observaciones con el de estados pues no tienen la misma dimensión, entonces definimos el operador de observaciones
 
-$$H(x), H: \mathbf{R}^n \rightarrow \mathbf{R}^p $$
+donde:
+\begin{itemize}
+    \item $\mathbf{y}_k$ es el vector de observaciones en el instante $t_k$, de dimensión $p$.
+    \item $\mathbf{H}_k$ es el operador de observación que relaciona el estado del sistema con las observaciones disponibles.
+    \item $\mathbf{x}_k$ es el vector de estado del sistema en el instante $t_k$, de dimensión $n$.
+    \item $\mathbf{v}_k$ representa el error de observación, asociado a la incertidumbre de las mediciones y de su representación.
+\end{itemize}
+
+Cabe señalar que:
+$$
+\mathbf{w}_k \sim \mathcal{N}(0, Q_k)
+$$
+$$
+\mathbf{v}_k \sim \mathcal{N}(0, R_k)
+$$
+
+donde $\mathbf{Q}$ y $\mathbf{R}$ son las matrices de covarianza asociadas que describen los errores del instrumento y los errores de representación debido a la discretización.
+
+
+\subsubsection{Incertidumbre y representación estadística}
+En los sistemas físicos, los modelos matemáticos y las observaciones experimentales no representan de manera exacta el comportamiento del fenómeno estudiado. Esto se debe a que existen distintas fuentes de incertidumbre, como las limitaciones de los instrumentos de medición, las aproximaciones utilizadas para construir los modelos y los errores introducidos durante los procedimientos numéricos.
+
+Por esta razón, en la asimilación de datos no es suficiente con conocer el estado estimado del sistema, sino que también es necesario cuantificar la incertidumbre asociada a dicha estimación. Para ello, se utilizan herramientas estadísticas que permiten describir y representar los errores presentes tanto en el modelo como en las observaciones.
+\newline
+
+
+\textbf{Variables aleatorias}
+
+Una variable aleatoria es una función que asigna un valor numérico a cada posible resultado de un experimento aleatorio. Se denota generalmente por una letra mayúscula, como $X$, y su comportamiento queda descrito mediante una distribución de probabilidad.
+
+En el contexto de la asimilación de datos, las variables aleatorias permiten representar matemáticamente las incertidumbres asociadas al modelo y a las observaciones. 
+\newline
+
+\textbf{Esperanza matemática}
+
+La esperanza matemática representa el valor promedio que tomaría una variable aleatoria si el experimento asociado se repitiera un número suficientemente grande de veces. Se denota como $\mathbb{E}[X]$ y, para una variable aleatoria discreta, se define como:
+
+$$
+\mathbb{E}[X] = \sum_i x_i P(X=x_i).
+$$
+
+En el caso de una variable aleatoria continua, se expresa mediante:
+
+$$
+\mathbb{E}[X] = \int_{-\infty}^{\infty} x f_X(x)\,dx,
+$$
+
+donde $f_X(x)$ es la función de densidad de probabilidad de la variable aleatoria.
+
+En la asimilación de datos, la esperanza matemática permite describir el valor medio de los errores. Por ejemplo, es común suponer que los errores de observación tienen media cero, lo que significa que no presentan un sesgo sistemático.
+\newline
+
+\textbf{Varianza}
+
+La varianza permite medir qué tan dispersos se encuentran los valores de una variable aleatoria respecto a su esperanza matemática. Se define como:
+
+$$
+\operatorname{Var}(X) =
+\mathbb{E}\left[(X-\mathbb{E}[X])^2\right].
+$$
+
+Una varianza pequeña indica que los valores tienden a concentrarse alrededor de la media, mientras que una varianza grande indica una mayor dispersión y, por tanto, una mayor incertidumbre.
+\newline
+
+\textbf{Covarianza}
+
+Cuando se trabaja con sistemas que contienen múltiples variables, también es necesario conocer cómo se relacionan sus incertidumbres. Para ello se utiliza la covarianza, que mide la variación conjunta entre dos variables aleatorias $X$ y $Y$:
+
+$$
+\operatorname{Cov}(X,Y) =
+\mathbb{E}\left[
+(X-\mathbb{E}[X])(Y-\mathbb{E}[Y])
+\right].
+$$
+
+Una covarianza positiva indica que ambas variables tienden a desviarse de sus medias en la misma dirección, mientras que una covarianza negativa indica que tienden a hacerlo en direcciones opuestas. Si la covarianza es cero, no existe una relación lineal entre sus desviaciones, aunque esto no implica necesariamente que las variables sean independientes.
+
+Para representar la varianza de cada componente de un vector aleatorio y las covarianzas entre sus componentes, se utiliza una matriz de covarianza. Para un vector de estado $\mathbf{x}\in\mathbb{R}^n$, esta matriz se define como:
+
+$$
+\mathbf{P} =
+\mathbb{E}\left[
+(\mathbf{x}-\mathbb{E}[\mathbf{x}])
+(\mathbf{x}-\mathbb{E}[\mathbf{x}])^T
+\right].
+$$
+
+Los elementos de la diagonal representan las varianzas de cada componente, mientras que los elementos fuera de la diagonal representan las covarianzas entre las distintas componentes del vector.
+\newline
+
+\textbf{Distribución gaussiana}
+
+Una distribución gaussiana, también conocida como distribución normal, es una distribución de probabilidad continua que permite describir variables aleatorias mediante su media y varianza. Para una variable aleatoria $X$ con media $\mu$ y varianza $\sigma^2$, se escribe:
+
+$$
+X \sim \mathcal{N}(\mu,\sigma^2).
+$$
+
+En el caso de un vector aleatorio, se utiliza una distribución gaussiana multivariada, caracterizada por un vector de medias $\boldsymbol{\mu}$ y una matriz de covarianza $\mathbf{P}$:
+
+$$
+\mathbf{x} \sim \mathcal{N}(\boldsymbol{\mu},\mathbf{P}).
+$$
+
+Esta distribución es particularmente importante en la asimilación de datos, ya que permite representar estadísticamente la incertidumbre de los estados del sistema y de las observaciones. Además, constituye uno de los supuestos utilizados en la formulación clásica del filtro de Kalman.
+\newline
+
+\textbf{Matrices de covarianza en la asimilación de datos}
+
+En la asimilación de datos se utilizan distintas matrices de covarianza para representar las fuentes de incertidumbre presentes en el proceso. Entre las más comunes se encuentran:
+
+\begin{itemize}
+    \item $\mathbf{B}$: matriz de covarianza del error de la estimación previa o \textit{background}. Describe la incertidumbre asociada al estado disponible antes de incorporar nuevas observaciones.
+
+    \item $\mathbf{R}$: matriz de covarianza del error de observación. Representa la incertidumbre asociada a las mediciones disponibles.
+
+    \item $\mathbf{Q}$: matriz de covarianza del error del modelo. Describe la incertidumbre introducida durante la evolución temporal del sistema.
+\end{itemize}
+
+Estas matrices permiten determinar qué tanta confianza debe asignarse a cada fuente de información durante el proceso de asimilación. Por ejemplo, si las observaciones presentan una incertidumbre pequeña, pueden tener una mayor influencia en la estimación final. Por el contrario, si su incertidumbre es elevada, el método puede otorgar mayor importancia a la información proporcionada por el modelo.
+
+De esta manera, la representación estadística de la incertidumbre constituye una parte fundamental de la asimilación de datos, ya que permite combinar de manera consistente las estimaciones del modelo con las observaciones disponibles.
+
+
+
+\subsubsection{Proceso general de asimilación}
+
+El resultado de esta estimación se denota $x^a$ donde a se refiere al análisis (analysis). El vector que representa la estimación anterior pensada para usarse en el análisis subsecuente se denota $x^b$ donde b se refiere a background. 
+
+$$
+\mathbf{x}^a = \mathbf{x}^b + \mathbf{k}(\mathbf{y}-\mathbf{H}(\mathbf{x}^b))
+$$
+
+$$
+\mathbf{K} = \mathbf{B}\mathbf{H}^T(\mathbf{H}\mathbf{B}\mathbf{H}^T+\mathbf{R})^{-1}
+$$
+
+
+\subsubsection{Errores del modelo}
 
 Los modelos tampoco son perfectos, los errores pueden venir de los errores en la discretización de sistemas continuos o de la física del mismo modelo, es por ello que también debemos agregar error.
 
 $$ x^t = m^{t-1 \rightarrow t} (X^{t-1}) + \epsilon$$.
 
 
+\subsubsection{Aplicación en los modelos del proyecto}
+
 Los modelos a trabajar a lo largo del trabajo son $L95-T$ y $L95-GRS$, para poder realizar la asimilación.
+
 
 
 
@@ -100,21 +295,17 @@ $$p(x_k | y_{1:k})$$
 
 El filtro de Kalman es la forma cerrada de la solución del modelo del filtro Bayesiano.
 
-$$
 \begin{align}
     x_k = A_{k-1} x_{k-1}+ q_{k-1} \\
     y_k = H_k x_k + r_k 
 \end{align}
-$$
 
 donde $x_k \in \mathbb{R}^n$ es el estado, $y_k \in \mathbb{R}^m$ es la medida, $q_{k-1} \sim N(0, Q_{k-1})$ es el ruido del proceso, $r_k \sim N(0, R_k)$ es el ruido de la medición, la distribución anterior (prior) se distribuye $x_0 \sim N(m_0, P_o)$. La matriz $A_{k-1}$ es la matriz de transición del sistema dinámico, y $H_k$ es la matriz de observaciones. 
 
-$$ 
 \begin{align}
     p(x_k| x_{k-1}) = N(x_k | A_{k-1}x_{k-1}, Q_{k-1}),\\
-p(y_k| x_k) = N(y_k| H_k x_k, R_k).
+    p(y_k| x_k) = N(y_k| H_k x_k, R_k).
 \end{align}
-$$
 
 \begin{theorem}[Filtro de Kalman]
 Las ecuaciones del filtrado Bayesiano para el modelo de filtrado lineal se pueden evaluar en forma cerrada, y las distribuciones resultantes son gaussianas:
@@ -201,6 +392,5 @@ Estudiar el comportamiento del modelo de Lorenz-95 acoplado con un mecanismo de 
 \section{Conclusiones}
 
 \clearpage
-\pagestyle{\auxsettings}
 \printbibliography[heading=bibintoc]
 \end{document}
