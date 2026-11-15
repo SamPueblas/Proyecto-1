@@ -266,19 +266,92 @@ De esta manera, la representación estadística de la incertidumbre constituye u
 
 \subsubsection{Proceso general de asimilación}
 
-El resultado de esta estimación se denota $x^a$ donde a se refiere al análisis (analysis). El vector que representa la estimación anterior pensada para usarse en el análisis subsecuente se denota $x^b$ donde b se refiere a background. 
+Para abordar los fundamentos de la asimilación de datos, es preciso destacar que este no es un procedimiento estacionario. Dado que el comportamiento del modelo se corrige continuamente a partir de observaciones, el método opera de forma secuencial a lo largo del tiempo y se estructura mediante intervalos denominados ventanas de asimilación.
+
+De forma general, podemos definir a las ventanas de asimilación como el periodo entre las mediciones de un método, es decir, el intervalo de tiempo que hay entre cada obtención de observaciones. 
+
+Una vez definido el intervalo temporal, podemos tomar una estimación del estado del sistema, introducirla en el modelo dinámico y propagar el estado hasta el siguiente instante. A esta nueva estimación se le llamará pronóstico y se puede expresar como:
+$$
+\mathbf{x}_{k+1}^{f}
+=
+\mathbf{M}_{k+1}[\mathbf{x}_k^a]
+$$
+
+donde:
+\begin{itemize}
+    \item $\mathbf{x}_k^a$ es el estado analizado en el instante $t_k$, es decir, la estimación obtenida después de incorporar las observaciones disponibles.
+    \item $\mathbf{M}_{k+1}$ es el operador dinámico que describe la evolución del sistema desde $t_k$ hasta $t_{k+1}$.
+    \item $\mathbf{x}_{k+1}^{f}$ es el estado pronosticado en el instante $t_{k+1}$.
+\end{itemize}
+
+Este pronóstico constituye la estimación previa que utilizaremos cuando se disponga de nuevas observaciones. En este contexto, se denomina \textit{background} y se representa mediante $\mathbf{x}_{k+1}^b$. Por lo tanto, para la siguiente ventana de asimilación, podemos considerar:
 
 $$
-\mathbf{x}^a = \mathbf{x}^b + \mathbf{k}(\mathbf{y}-\mathbf{H}(\mathbf{x}^b))
+\mathbf{x}_{k+1}^b = \mathbf{x}_{k+1}^f.
 $$
 
+Una vez que obtengamos nuevas observaciones, podemos relacionar el estado estimado por el pronóstico con los resultados de las mediciones. A esta diferencia la denominaremos innovación (\textit{innovation}) y podremos expresarla como:
+
+$$
+\mathbf{d}_{k+1}
+=
+\mathbf{y}_{k+1}^o
+-
+\mathbf{H}_{k+1}[\mathbf{x}_{k+1}^b]
+$$
+
+donde:
+\begin{itemize}
+    \item $\mathbf{d}_{k+1}$ es el vector de innovación, que representa la diferencia entre las observaciones y las observaciones estimadas a partir del estado previo.
+    \item $\mathbf{y}_{k+1}^o$ es el vector de observaciones disponibles en el instante $t_{k+1}$.
+    \item $\mathbf{H}_{k+1}$ es el operador de observación, que permite relacionar el espacio de estados con el espacio de observaciones.
+    \item $\mathbf{x}_{k+1}^b$ es la estimación previa del estado del sistema (\textit{background}).
+\end{itemize}
+
+La innovación permite identificar las discrepancias entre el pronóstico y las observaciones. Sin embargo, esta diferencia no se incorpora directamente al estado, ya que es necesario considerar la incertidumbre asociada a ambas fuentes de información. En nuestro contexto, se introduce un operador de actualización denominado ganancia de asimilación, representado por $\mathbf{K}$ y expresado como:
 $$
 \mathbf{K} = \mathbf{B}\mathbf{H}^T(\mathbf{H}\mathbf{B}\mathbf{H}^T+\mathbf{R})^{-1}
 $$
+donde:
+\begin{itemize}
+    \item $\mathbf{K}$ es la ganancia de Kalman, la cual determina el peso que se asigna a las observaciones y al estado previo durante la actualización de la estimación.
+
+    \item $\mathbf{B}$ es la matriz de covarianza del error de la estimación previa (\textit{background}), que representa la incertidumbre asociada al estado antes de incorporar las nuevas observaciones.
+
+    \item $\mathbf{H}$ es el operador de observación, que relaciona el espacio de estados con el espacio de observaciones.
+
+    \item $\mathbf{H}^T$ es la matriz transpuesta del operador de observación.
+
+    \item $\mathbf{R}$ es la matriz de covarianza del error de observación, que representa la incertidumbre asociada a las mediciones disponibles.
+
+    \item $(\mathbf{H}\mathbf{B}\mathbf{H}^T+\mathbf{R})^{-1}$ es la inversa de la covarianza total del error en el espacio de observaciones, considerando tanto la incertidumbre de la estimación previa como la de las mediciones.
+\end{itemize}
+
+
+De esta manera, podemos obtener una nueva estimación del estado del sistema, denominada análisis (\textit{analysis}), mediante la siguiente expresión:
+
+$$
+\mathbf{x}_{k+1}^a =
+\mathbf{x}_{k+1}^b +
+\mathbf{K}_{k+1}
+\left(
+\mathbf{y}_{k+1}^o -
+\mathbf{H}_{k+1}[\mathbf{x}_{k+1}^b]
+\right)
+$$
+
+donde:
+\begin{itemize}
+    \item $\mathbf{x}_{k+1}^a$ es el estado analizado, es decir, la estimación actualizada después de incorporar las observaciones.
+    \item $\mathbf{x}_{k+1}^b$ es el estado \textit{background}.
+    \item $\mathbf{K}_{k+1}$ es la ganancia de asimilación, que determina cuánto debe corregirse la estimación previa a partir de la innovación.
+    \item $\mathbf{y}_{k+1}^o-\mathbf{H}_{k+1}[\mathbf{x}_{k+1}^b]$ es el vector de innovación.
+\end{itemize}
+
+Finalmente, el estado analizado se utiliza como punto de partida para realizar un nuevo pronóstico, dando lugar a un proceso secuencial que se repite conforme se dispone de nuevas observaciones. De esta manera, la estimación del estado del sistema se actualiza continuamente a lo largo del tiempo.
 
 
 \subsubsection{Errores del modelo}
-
 Los modelos tampoco son perfectos, los errores pueden venir de los errores en la discretización de sistemas continuos o de la física del mismo modelo, es por ello que también debemos agregar error.
 
 $$ x^t = m^{t-1 \rightarrow t} (X^{t-1}) + \epsilon$$.
