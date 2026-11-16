@@ -350,11 +350,95 @@ donde:
 
 Finalmente, el estado analizado se utiliza como punto de partida para realizar un nuevo pronóstico, dando lugar a un proceso secuencial que se repite conforme se dispone de nuevas observaciones. De esta manera, la estimación del estado del sistema se actualiza continuamente a lo largo del tiempo.
 
+\subsubsection{Clasificación general de los métodos de asimilación}
+Según Asch et al. (2016), los métodos de asimilación de datos se clasifican en tres grupos:
 
-\subsubsection{Errores del modelo}
-Los modelos tampoco son perfectos, los errores pueden venir de los errores en la discretización de sistemas continuos o de la física del mismo modelo, es por ello que también debemos agregar error.
+\begin{itemize}
 
-$$ x^t = m^{t-1 \rightarrow t} (X^{t-1}) + \epsilon$$.
+    \item \textbf{Variacionales}
+
+    Estos métodos consisten en minimizar una función de costo para encontrar el estado del modelo que mejor se ajuste tanto al \textit{background} como a las observaciones disponibles. Con ello, se estima un estado de análisis óptimo y, dependiendo del método, una trayectoria del modelo (Bannister, 2017). Entre los principales enfoques se encuentran:
+
+    \begin{itemize}
+
+        \item \textbf{3D-Var}
+
+        Es un enfoque de asimilación de datos que considera las observaciones como si estuvieran disponibles en un mismo instante dentro de la ventana de asimilación. Utiliza matrices de covarianza de error del \textit{background} y de las observaciones prescritas, que permanecen constantes durante el proceso. Por lo tanto, no propaga las estadísticas del error mediante el modelo ni actualiza directamente la covarianza del análisis.
+
+        \item \textbf{4D-Var}
+
+        En este método, la función de costo está expresada en términos del modelo y del estado inicial. Esto se debe a que cada observación es comparada con $\mathcal{H}_i(\mathbf{x}_i)$, donde $\mathbf{x}_i$ es el estado del modelo en el instante $i$, obtenido a partir de la condición inicial mediante la evolución del modelo. De esta manera, se consideran tanto la información espacial como la temporal de las observaciones.
+
+        \item \textbf{Control óptimo}
+
+        Es el enfoque matemático que permite formular el problema de asimilación de datos como un problema de optimización. Consiste en encontrar una condición inicial que minimice una función de costo, considerando las observaciones y la evolución del modelo.
+
+        \item \textbf{Nudging}
+
+        También conocido como relajación newtoniana (\textit{Newtonian relaxation}), es un método que consiste en introducir un término de retroalimentación en la ecuación del modelo para acercar dinámicamente su estado a las observaciones. Su formulación parte de una ecuación diferencial ordinaria (EDO) de la forma:
+
+        \[
+        \frac{d\mathbf{x}}{dt}
+        =
+        \mathcal{M}(\mathbf{x}(t))
+        -
+        \mathbf{K}
+        \left\{
+        \mathcal{H}(\mathbf{x}(t))-\mathbf{y}^{o}(t)
+        \right\},
+        \qquad
+        \mathbf{x}(0)=\mathbf{x}_0.
+        \]
+
+        Donde:
+
+        \begin{itemize}
+            \item $\mathbf{x}(t)$: representa el estado del modelo en función del tiempo.
+            \item $\mathcal{M}$: describe la evolución del modelo y puede ser una función no lineal.
+            \item $\mathcal{H}$: es el operador de observación que transforma el estado del modelo al espacio de observaciones.
+            \item $\mathbf{y}^{o}(t)$: representa las observaciones disponibles en el tiempo.
+            \item $\mathbf{K}$: es una matriz de relajación que determina la intensidad con la que el modelo se ajusta a las observaciones.
+            \item $\mathbf{x}_0$: representa la condición inicial del modelo.
+        \end{itemize}
+
+        El término de relajación permite reducir la diferencia entre el estado estimado y las observaciones, buscando un equilibrio entre ajustarse a estas y satisfacer la ecuación del modelo.
+
+    \end{itemize}
+
+    \item \textbf{Estadísitcos}
+
+    Estos métodos tienen sus cimientos en la inferencia bayesiana y, en comparación de los métodos variacionales donde se busca optimizar una trayectoria con las observaciones, en los estadísticos el estado de un sistema se actualiza paso a paso, calculando la incertidumbre cada que hay una nueva medición. Los principales son:
+
+    \begin{itemize}
+        \item \textbf{Interpolación óptima (2022)}
+        
+        En esta resolvemos el modelo en la predicción:
+        $$
+        \mathbf{x}_{k+1} = \mathbf{M}_{\mathbf{z}_k}
+        $$
+        Y se actualiza el estado del modelo utilizando un matriz de covarianza del error previo que permanece constante. Además, en el caso lineal, la interpolación es equivalente al método 3D-Var.
+        
+        \item \textbf{Filtro de Kalman (asch)}
+        
+        Siendo fundamental para el proyecto presente, este método parte del \textit{background}, con el cual realiza un pronóstico. Posteriormente se hará un análisis óptimo usando este último y las mediciones disponibles, considerando las incertidumbres de cada una. Asimismo, existen diferentes enfoques, como los que se muestran a continuación y que serán desarrollados a profundiad en el siguiente capítulo:
+
+        \begin{itemize}
+            \item \textbf{Ensambles}
+
+            Consiste en realizar múltiples simulaciones de un mismo fenómeno utilizando diferentes condiciones iniciales o parámetros, para obtener un pronóstico más confiable y estimar la incertidumbre de los resultados.
+            
+            \item \textbf{No lineal}
+        
+            Es un método que considera las relaciones no lineales entre las variables de un sistema, permitiendo representar fenómenos complejos en los que los cambios no son proporcionales.
+            
+        \end{itemize}
+        
+    \end{itemize}
+
+    \item \textbf{Híbridos (asch)}
+    
+    Estos son aquellos que combinan procesos estadísticos propios de otros métodos como OI, 3D-Var o 4D-Var, con estadísticas de errores dependientes del flujo generadas por un EnKF. De este modo, las covarianzas de error se hibridan, permitiendo que ambos métodos se beneficien mutuamente de sus respectivas ventajas. 
+\end{itemize}
 
 
 \subsubsection{Aplicación en los modelos del proyecto}
