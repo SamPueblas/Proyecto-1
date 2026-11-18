@@ -4,7 +4,8 @@
 \usepackage{color}
 \usepackage{subcaption}
 \usepackage[style=authoryear]{biblatex} % Estilo autor-año
-
+\usepackage{algorithm}
+\usepackage{algpseudocode}
 
 \addbibresource{referencias.bib}
 \newtheorem{definicion}{Definición}[section] 
@@ -266,89 +267,11 @@ De esta manera, la representación estadística de la incertidumbre constituye u
 
 \subsubsection{Proceso general de asimilación}
 
-Para abordar los fundamentos de la asimilación de datos, es preciso destacar que este no es un procedimiento estacionario. Dado que el comportamiento del modelo se corrige continuamente a partir de observaciones, el método opera de forma secuencial a lo largo del tiempo y se estructura mediante intervalos denominados ventanas de asimilación.
+El resultado de esta estimación se denota $x^a$ donde a se refiere al análisis (analysis). El vector que representa la estimación anterior pensada para usarse en el análisis subsecuente se denota $x^b$ donde b se refiere a background. 
 
-De forma general, podemos definir a las ventanas de asimilación como el periodo entre las mediciones de un método, es decir, el intervalo de tiempo que hay entre cada obtención de observaciones. 
+$$\mathbf{x}^a = \mathbf{x}^b + \mathbf{k}(\mathbf{y}-\mathbf{H}(\mathbf{x}^b))$$
 
-Una vez definido el intervalo temporal, podemos tomar una estimación del estado del sistema, introducirla en el modelo dinámico y propagar el estado hasta el siguiente instante. A esta nueva estimación se le llamará pronóstico y se puede expresar como:
-$$
-\mathbf{x}_{k+1}^{f}
-=
-\mathbf{M}_{k+1}[\mathbf{x}_k^a]
-$$
-
-donde:
-\begin{itemize}
-    \item $\mathbf{x}_k^a$ es el estado analizado en el instante $t_k$, es decir, la estimación obtenida después de incorporar las observaciones disponibles.
-    \item $\mathbf{M}_{k+1}$ es el operador dinámico que describe la evolución del sistema desde $t_k$ hasta $t_{k+1}$.
-    \item $\mathbf{x}_{k+1}^{f}$ es el estado pronosticado en el instante $t_{k+1}$.
-\end{itemize}
-
-Este pronóstico constituye la estimación previa que utilizaremos cuando se disponga de nuevas observaciones. En este contexto, se denomina \textit{background} y se representa mediante $\mathbf{x}_{k+1}^b$. Por lo tanto, para la siguiente ventana de asimilación, podemos considerar:
-
-$$
-\mathbf{x}_{k+1}^b = \mathbf{x}_{k+1}^f.
-$$
-
-Una vez que obtengamos nuevas observaciones, podemos relacionar el estado estimado por el pronóstico con los resultados de las mediciones. A esta diferencia la denominaremos innovación (\textit{innovation}) y podremos expresarla como:
-
-$$
-\mathbf{d}_{k+1}
-=
-\mathbf{y}_{k+1}^o
--
-\mathbf{H}_{k+1}[\mathbf{x}_{k+1}^b]
-$$
-
-donde:
-\begin{itemize}
-    \item $\mathbf{d}_{k+1}$ es el vector de innovación, que representa la diferencia entre las observaciones y las observaciones estimadas a partir del estado previo.
-    \item $\mathbf{y}_{k+1}^o$ es el vector de observaciones disponibles en el instante $t_{k+1}$.
-    \item $\mathbf{H}_{k+1}$ es el operador de observación, que permite relacionar el espacio de estados con el espacio de observaciones.
-    \item $\mathbf{x}_{k+1}^b$ es la estimación previa del estado del sistema (\textit{background}).
-\end{itemize}
-
-La innovación permite identificar las discrepancias entre el pronóstico y las observaciones. Sin embargo, esta diferencia no se incorpora directamente al estado, ya que es necesario considerar la incertidumbre asociada a ambas fuentes de información. En nuestro contexto, se introduce un operador de actualización denominado ganancia de asimilación, representado por $\mathbf{K}$ y expresado como:
-$$
-\mathbf{K} = \mathbf{B}\mathbf{H}^T(\mathbf{H}\mathbf{B}\mathbf{H}^T+\mathbf{R})^{-1}
-$$
-donde:
-\begin{itemize}
-    \item $\mathbf{K}$ es la ganancia de Kalman, la cual determina el peso que se asigna a las observaciones y al estado previo durante la actualización de la estimación.
-
-    \item $\mathbf{B}$ es la matriz de covarianza del error de la estimación previa (\textit{background}), que representa la incertidumbre asociada al estado antes de incorporar las nuevas observaciones.
-
-    \item $\mathbf{H}$ es el operador de observación, que relaciona el espacio de estados con el espacio de observaciones.
-
-    \item $\mathbf{H}^T$ es la matriz transpuesta del operador de observación.
-
-    \item $\mathbf{R}$ es la matriz de covarianza del error de observación, que representa la incertidumbre asociada a las mediciones disponibles.
-
-    \item $(\mathbf{H}\mathbf{B}\mathbf{H}^T+\mathbf{R})^{-1}$ es la inversa de la covarianza total del error en el espacio de observaciones, considerando tanto la incertidumbre de la estimación previa como la de las mediciones.
-\end{itemize}
-
-
-De esta manera, podemos obtener una nueva estimación del estado del sistema, denominada análisis (\textit{analysis}), mediante la siguiente expresión:
-
-$$
-\mathbf{x}_{k+1}^a =
-\mathbf{x}_{k+1}^b +
-\mathbf{K}_{k+1}
-\left(
-\mathbf{y}_{k+1}^o -
-\mathbf{H}_{k+1}[\mathbf{x}_{k+1}^b]
-\right)
-$$
-
-donde:
-\begin{itemize}
-    \item $\mathbf{x}_{k+1}^a$ es el estado analizado, es decir, la estimación actualizada después de incorporar las observaciones.
-    \item $\mathbf{x}_{k+1}^b$ es el estado \textit{background}.
-    \item $\mathbf{K}_{k+1}$ es la ganancia de asimilación, que determina cuánto debe corregirse la estimación previa a partir de la innovación.
-    \item $\mathbf{y}_{k+1}^o-\mathbf{H}_{k+1}[\mathbf{x}_{k+1}^b]$ es el vector de innovación.
-\end{itemize}
-
-Finalmente, el estado analizado se utiliza como punto de partida para realizar un nuevo pronóstico, dando lugar a un proceso secuencial que se repite conforme se dispone de nuevas observaciones. De esta manera, la estimación del estado del sistema se actualiza continuamente a lo largo del tiempo.
+$$\mathbf{K} = \mathbf{B}\mathbf{H}^T(\mathbf{H}\mathbf{B}\mathbf{H}^T+\mathbf{R})^{-1}$$
 
 \subsubsection{Clasificación general de los métodos de asimilación}
 Según Asch et al. (2016), los métodos de asimilación de datos se clasifican en tres grupos:
@@ -459,22 +382,21 @@ Los modelos a trabajar a lo largo del trabajo son $L95-T$ y $L95-GRS$, para pode
 
 \subsection{Filtro de Kalman por ensambles}
 
-El proposito de el filtro de párticulas Bayesiano es calcular la posterior distribución del estado $x_k$.
+El Filtro de Kalman por Ensambles es una evolución del Filtro de Kalman, cuando Kalman propuso el método este tuvo mucho éxito para problemas no lineales.
 
-$$p(x_k | y_{1:k})$$
+\subsubsection{Filtro de Kalman}
 
-
-El filtro de Kalman es la forma cerrada de la solución del modelo del filtro Bayesiano.
+El proposito de el filtro de párticulas Bayesiano es calcular la posterior distribución del estado $x_k$. El filtro de Kalman es la forma cerrada de la solución del modelo del filtro Bayesiano.
 
 \begin{align}
-    x_k = A_{k-1} x_{k-1}+ q_{k-1} \\
-    y_k = H_k x_k + r_k 
+    x_k = M_{k-1} x_{k-1}+ w_{k-1} \\
+    y_k = H_k x_k + v_k 
 \end{align}
 
-donde $x_k \in \mathbb{R}^n$ es el estado, $y_k \in \mathbb{R}^m$ es la medida, $q_{k-1} \sim N(0, Q_{k-1})$ es el ruido del proceso, $r_k \sim N(0, R_k)$ es el ruido de la medición, la distribución anterior (prior) se distribuye $x_0 \sim N(m_0, P_o)$. La matriz $A_{k-1}$ es la matriz de transición del sistema dinámico, y $H_k$ es la matriz de observaciones. 
+donde $x_k \in \mathbb{R}^n$ es el estado, $y_k \in \mathbb{R}^m$ es el vector de observaciones, $w_{k-1} \sim N(0, Q_{k-1})$ es el error del modelo, $v_k \sim N(0, R_k)$ es el ruido de la medición, la distribución anterior (prior) se distribuye $x_0 \sim N(\mu_0, P_o)$. La matriz $M_{k-1}$ es la matriz de transición del sistema dinámico, y $H_k$ es la matriz de observaciones. 
 
 \begin{align}
-    p(x_k| x_{k-1}) = N(x_k | A_{k-1}x_{k-1}, Q_{k-1}),\\
+    p(x_k| x_{k-1}) = N(x_k | M_{k-1}x_{k-1}, Q_{k-1}),\\
     p(y_k| x_k) = N(y_k| H_k x_k, R_k).
 \end{align}
 
@@ -483,9 +405,9 @@ Las ecuaciones del filtrado Bayesiano para el modelo de filtrado lineal se puede
 \begin{subequations}
 \label{eq:kalman_distributions}
 \begin{align}
-p(x_k \mid y_{1:k-1}) &= \mathcal{N}(x_k \mid m_k^{-}, P_k^{-}), \\
-p(x_k \mid y_{1:k}) &= \mathcal{N}(x_k \mid m_k, P_k), \\
-p(y_k \mid y_{1:k-1}) &= \mathcal{N}(y_k \mid H_k m_k^{-}, S_k).
+p(x_k \mid y_{k-1}) &= \mathcal{N}(x_k \mid \mu_k,  B_k), \\
+p(x_k \mid y_{k}) &= \mathcal{N}(x_k \mid \mu_k,  B_k), \\
+p(y_k \mid y_{k-1}) &= \mathcal{N}(y_k \mid H_k \mu_k, S_k).
 \end{align}
 \end{subequations}
 
@@ -496,38 +418,135 @@ Los parámetros de las distribuciones anteriores se pueden calcular con los sigu
     \begin{subequations}
     \label{eq:kalman_prediction}
     \begin{align}
-    m_k^{-} &= A_{k-1} m_{k-1}, \\
-    P_k^{-} &= A_{k-1} P_{k-1} A_{k-1}^T + Q_{k-1}.
+    \mu_k &= M_{k-1} \mu_{k-1}, \\
+    B_k &= M_{k-1} B_{k-1} M_{k-1}^T + Q_{k-1}.
     \end{align}
     \end{subequations}
     \item \textbf{El paso de actualización es:}
         \begin{subequations}
         \label{eq:kalman_update}
         \begin{align}
-        v_k &= y_k - H_k m_k^{-}, \\
-        S_k &= H_k P_k^{-} H_k^T + R_k, \\
-        K_k &= P_k^{-} H_k^T S_k^{-1}, \\
-        m_k &= m_k^{-} + K_k v_k, \\
-        P_k &= P_k^{-} - K_k S_k K_k^T.
+        v_k &= y_k - H_k \mu_k, \\
+        S_k &= H_k  B_k H_k^T + R_k, \\
+        K_k &= B_k H_k^T S_k^{-1}, \\
+        \mu_k &= \mu_k + K_k v_k, \\
+        B_k &= B_k - K_k S_k K_k^T.
         \end{align}
         \end{subequations}
     \end{itemize}
 
-La recursión se inicia a partir de la media a priori $m_0$ y la covarianza $P_0$.
+La recursión se inicia a partir de la media a priori $\mu_0$ y la covarianza $B_0$.
 \end{theorem}
-
-El Filtro de Kalman por Ensambles es una evolución del Filtro de Kalman, cuando Kalman propuso el método este tuvo mucho éxito para problemas no lineales, y como vimos arriba, para hacer asimilación de datos necesitamos un modelo no-lineal, por esto introducimos el filtro de Kalman por ensambles.
 
 Evensen (1994) propuso un método mejorado para calcular las covarianzas de estado en sistemas no lineales, el cual evita el problema principal del filtro de Kalman extendido \cite{gomez-hernandez_ensemble_2023}.
 
-En el filtro de Kalman por ensambles Evansen reemplaza trabajar con la esperanza y la covarianza, trabajar con un ensamble de realizaciones, luego con los pronósticos individuales, se calcula de forma empírica la media del estado y la matriz de covarianza de los errores del pronóstico.
+Para aliviar el costo computacional, se usa una aproximación por ensambles: 
 
-Consideremos un ensamble de K realizaciones de $x$, en el tiempo $t-1$, $[x_{1}^{t-1}, x_{x}^{t-1}, \dots, x_{K}^{t-1}]$.
+\begin{definicion}[Aproximación por Ensambles]
+    Es posible representar una matriz de covarianza mediante un conjunto de estados de bajo rango, con un número de realizaciones menor que la dimensión del estado.
+\end{definicion}
+
+Este método usa un conjunto finito de vectores de estado para aproximar la matriz de covarianza de error $B$. 
+
+\subsubsection{Matriz de Ensamble}
+
+En el filtro de Kalman por ensambles Evansen reemplaza trabajar con la esperanza y la covarianza, trabajar con un ensamble de realizaciones, luego con los pronósticos individuales, se calcula de forma empírica la media del estado y la matriz de covarianza de los errores del pronóstico. \cite{evensen_data_2022}
+
+Empezamos definiendo el prior ensamble de N realizaciones del modelo, $x_j \in \mathbb{R}^n$ guardadas en la matriz $\mathbf{X} \in \mathbb{R}^{nxN}$.
+
+$$\mathbf{X} = (\mathbf{x_1^b}, \mathbf{x_2^b} \dots , \mathbf{x_N^b})$$
+
+Definimos la proyección $\Pi \in \mathbb{R}^{NXN}$ como:
+
+$$ \mathbf{\Pi} = (\mathbb{I} - \frac{1}{N}\mathbf{11}^T)/ \sqrt{N-1}$$
+
+$$ A = \mathbf{X}\mathbf{\Pi} $$
+
+$$\bar{\mathbf{B}} = \mathbf{AA^T}$$
+De esta manera definimos las otras matrices de covarianza. El ensamble de observaciones, donde $D \in \mathbf{R}^{mxN}$ con el vector de observaciones $d \in \mathbf{R}^m$
+
+$$ \mathbf{D} = d\mathbf{1}^T + \sqrt{N - 1\mathbf{E}}$$
+
+%Me falta cambiar la notación de está matriz
+
+donde $\mathbf{E} \in \mathbb{R}^{mx N}$ es la matriz de perturbación cuyas columnas se muestrean a partir de $N (0, \mathbf{R})$ dividida por $\sqrt{N-1}$. Entonces definimos el ensamble de la matriz de Perturbaciones es el siguiente: 
+
+$$\bar{\mathbf{R}} = \mathbf{EE^T}$$
+
+Finalmente Definimos el ensamble de predicciones:
+
+$$\mathbf{\Upsilon} = g(\mathbf{Z})$$
+
+$$\mathbf{Y} = \mathbf{\Upsilon \Pi} $$
+
+\subsubsection{Filtro de Kalman por Ensambles (EnKF)}
+
+Evensen (2003) reformula el filtro de Kalman Extendido a el filtro de Kalman por Ensambles:
+
+$$\mathbf{X}^a = \mathbf{X}^f + \mathbf{A}^f (\mathbf{Y}^f)^T \left( \mathbf{Y}^f (\mathbf{Y}^f)^T + \mathbf{E}\mathbf{E}^T \right)^{-1} \left( \mathbf{D} - \mathcal{H}(\mathbf{X}^f) \right)$$
+
+$$\mathbf{X}^a = \mathbf{X}^f + \mathbf{A}^f \mathbf{W}$$
+
+donde la matriz de pesos $\mathbf{W}$ se define como:
+
+$$\mathbf{W} = (\mathbf{Y}^f)^T \left( \mathbf{Y}^f (\mathbf{Y}^f)^T + \mathbf{E}\mathbf{E}^T \right)^{-1} \left( \mathbf{D} - \mathcal{H}(\mathbf{X}^f) \right)$$
 
 
+\subsubsection{Suavizador de Kalman por Ensambles (EnKS)}
+La formulación anterior es lo suficientemente flexible como para incorporar las actualizaciones provenientes de ventanas anteriores al vector de estado y actualizar de forma recursiva el estado del modelo tanto en la ventana actual como en algunas ventanas previas. 
 
+$$ \Upsilon = h (X)$$, 
+Usando está formulación, podemos definir como deseemos el vector de estado.
 
+Este último enfoque corresponde con el suavizador de Kalman por ensambles (EnKS, por sus siglas en inglés), tal como fue introducido por Evensen y Van Leeuwen (2000). La diferencia principal entre los dos ensambles radica en la definición del vector de estado que se está actualizando.
+\cite{evensen_data_2022}
 
+\begin{algorithm}[htbp]
+\caption{Recursión mediante EnKF utilizando diversas configuraciones de filtros y suavizadores}
+\begin{algorithmic}[1]
+\State Input: $\mathbf{X} \in \mathbf{R}^{n \times N}$ \Comment{Ensamble de vectores del estado inicial del modelo}
+\State Input: $\mathbf{D}_l \in \mathbf{R}^{m \times N}$ \Comment{Mediciones perturbadas para cada ventana de asimilación}
+\State Input: analysis \Comment{Método de analísis}
+\For{$l = 1, \dots$} \Comment{bucle sobre ventana de asimilación}
+    \State $\mathbf{X}_0 = \mathbf{Z}$
+    \For{$k = 1, K$} \Comment{Integración del Ensamble}
+        \State $\mathbf{X}_k = \mathbf{m}(\mathbf{X}_{k-1})$
+    \EndFor
+    \State $\mathbf{X} = [\mathbf{X}_0, \dots, \mathbf{X}_K]$
+    \State $\mathbf{\Upsilon} = \mathbf{h}(\mathbf{X})$ 
+    
+    \State \textbf{select case} (analysis)
+        \State \hspace{\algorithmicindent} \textbf{case (EnKF)} \Comment{Actualizaciones recursivas del EnKF al final de la ventana de asimilación}
+        \State \hspace{\algorithmicindent}\hspace{\algorithmicindent} \textbf{call EnKF\_update}($\mathbf{X}_K, \mathbf{D}_l, \mathbf{\Upsilon}$)
+        
+        \vspace{0.5em}
+        \State \hspace{\algorithmicindent} \textbf{case (EnKF0)} \Comment{Actualizaciones recursivas del EnKF al inicio de la ventana de asimilación}
+        \State \hspace{\algorithmicindent}\hspace{\algorithmicindent} \textbf{call EnKF\_update}($\mathbf{X}_0, \mathbf{D}_l, \mathbf{\Upsilon}$)
+        \State \hspace{\algorithmicindent}\hspace{\algorithmicindent} \textbf{for} $k = 1, K$ \textbf{do} \Comment{Volver a ejecutar la integración del ensamble}
+        \State \hspace{\algorithmicindent}\hspace{\algorithmicindent}\hspace{\algorithmicindent} $\mathbf{X}_k = \mathbf{m}(\mathbf{X}_{k-1})$
+        \State \hspace{\algorithmicindent}\hspace{\algorithmicindent} \textbf{end for}
+        
+        \vspace{0.5em}
+        \State \hspace{\algorithmicindent} \textbf{case (ES)} \Comment{Actualizaciones recursivas en toda la ventana}
+        \State \hspace{\algorithmicindent}\hspace{\algorithmicindent} \textbf{call EnKF\_update}($\mathbf{X}, \mathbf{D}_l, \mathbf{\Upsilon}$)
+        
+        \vspace{0.5em}
+        \State \hspace{\algorithmicindent} \textbf{case (EnKS)} \Comment{Actualizaciones mediante suavizador recursivo a lo largo de todas las ventanas anteriores}
+        \State \hspace{\algorithmicindent}\hspace{\algorithmicindent} $\boldsymbol{\mathcal{X}}_l = [\boldsymbol{\mathcal{X}}_{l-1}, \mathbf{X}]$
+        \State \hspace{\algorithmicindent}\hspace{\algorithmicindent} \textbf{call EnKF\_update}($\boldsymbol{\mathcal{X}}_l, \mathbf{D}_l, \mathbf{\Upsilon}$)
+        \State \hspace{\algorithmicindent}\hspace{\algorithmicindent} $\mathbf{X} = \boldsymbol{\mathcal{X}}_l(l)$
+        
+        \vspace{0.5em}
+        \State \hspace{\algorithmicindent} \textbf{case (EnKS\_lagged)} \Comment{Actualizaciones de suavizado recursivo a lo largo de $\lambda$ ventanas anteriores}
+        \State \hspace{\algorithmicindent}\hspace{\algorithmicindent} $\boldsymbol{\mathcal{X}}_l = [\boldsymbol{\mathcal{X}}_{l-1}(l-\lambda : l-1), \mathbf{X}]$
+        \State \hspace{\algorithmicindent}\hspace{\algorithmicindent} \textbf{call EnKF\_update}($\boldsymbol{\mathcal{X}}_l, \mathbf{D}_l, \mathbf{\Upsilon}$)
+        \State \hspace{\algorithmicindent}\hspace{\algorithmicindent} $\mathbf{X} = \boldsymbol{\mathcal{X}}_l(l)$
+    \State \textbf{end select case}
+    
+    \State $\mathbf{Z} = \mathbf{X}_K$ \Comment{Definir el vector de estado para la siguiente ventana de asimilación}
+\EndFor
+\end{algorithmic}
+\end{algorithm}
 
 
 \subsection{Sistemas ODE rígidos}
@@ -572,7 +591,7 @@ Estudiar el comportamiento del modelo de Lorenz-95 acoplado con un mecanismo de 
 \begin{itemize}
     \item Identificar los parámetros del modelo que deben ajustarse para representar las condiciones de contaminación atmosférica de la Ciudad de México, así como las fuentes de información necesarias para su estimación.
     \item Implementar y ejecutar el modelo mediante el código computacional proporcionado por los autores, considerando los ajustes paramétricos correspondientes al escenario de estudio.
-    \item Aplicar técnicas de asimilación de datos, particularmente el Suavizador de Kalman en Ensamble Iterativo (IEnKS), para estudiar la incorporación de observaciones en la estimación del estado del modelo. %Tengo una duda cual debemos usar, en el árticulo se usa este y el EnKF
+    \item Aplicar técnicas de asimilación de datos, particularmente el Suavizador de Kalman en Ensamble Iterativo (IEnKS), para estudiar la incorporación de observaciones en la estimación del estado del modelo. 
     \item Determinar el impacto de incorporar una observación en el desempeño del modelo mediante experimentos numéricos.
     \item Obtener y analizar gráficas similares a las presentadas en la figura 8 del artículo de referencia, con el fin de comparar el comportamiento del modelo bajo las condiciones experimentales consideradas.
 \end{itemize}
@@ -582,6 +601,8 @@ Estudiar el comportamiento del modelo de Lorenz-95 acoplado con un mecanismo de 
 
 
 \section{Métodos}
+
+
 
 \section{Resultados}
 
