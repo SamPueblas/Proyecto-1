@@ -30,7 +30,7 @@
 
 
 
-El clima es caótico, entonces la nueva pregunta es hasta qué punto la atmósfera es realmente predecible. Tenemos dos fuertes limitantes para responder está pregunta; primero, las observaciones del estado del clima son imperfectas; segundo, no somos capaces de formular las leyes reales que rigen el tiempo meteorológico, y cualquier modelo de las mismas es, inevitablemente, una aproximación. \cite{van2018dynamics}
+El tiempo atmosférico es caótico, entonces la nueva pregunta es hasta qué punto la atmósfera es realmente predecible. Tenemos dos fuertes limitantes para responder está pregunta; primero, las observaciones del estado del clima son imperfectas; segundo, no somos capaces de formular las leyes reales que rigen el tiempo meteorológico, y cualquier modelo de las mismas es, inevitablemente, una aproximación. \cite{van2018dynamics}
 
 %Error de notación, por el idioma del clima
 
@@ -38,7 +38,7 @@ En 1963 Edward Lorenz  comprendió que necesitaba el caos para entender la irreg
 
 %Mencionar brevemente que es Lorenz 96, circulo de latitudes, hablar del modelo más a detalle
 
-La predictibilidad de un sistema puede determinarse mediante la tasa a la que un error en el sistema suele crecer o disminuir a medida que aumenta el tiempo (Lorenz, 2006a). El modelo Lorenz-96 se diseño con esto en mente, para investigar el crecimiento del error y como esto afecta a la predicción de la atmósfera. El modelo Lorenz-96 no debe considerarse como un modelo que representa la atmósfera, sino más bien como un modelo conceptual. La simplicidad de este modelo permite profundizar en la comprensión de problemas que resultan difíciles y para después poder solucionar problemas más difíciles.\cite{van2018dynamics}.
+La predictibilidad de un sistema puede determinarse mediante la tasa a la que un error en el sistema suele crecer o disminuir a medida que aumenta el tiempo (Lorenz, 2006a). El modelo unidimensional Lorenz-95 (L95) simula los vientos a lo largo de un círculo en latitudes medias. Dispone de 40 variables que representan la magnitud y la dirección del viento en 40 ubicaciones. El modelo Lorenz-96 se diseño con esto en mente, para investigar el crecimiento del error y como esto afecta a la predicción de la atmósfera, no debe considerarse como un modelo que representa la atmósfera, sino más bien como un modelo conceptual. La simplicidad de este modelo permite profundizar en la comprensión de problemas que resultan difíciles y para después poder solucionar problemas más difíciles.\cite{van2018dynamics}.
 
 %Antecedentes de Asimilación , párrafo de transición 
 
@@ -388,27 +388,27 @@ El Filtro de Kalman por Ensambles es una evolución del Filtro de Kalman, cuando
 
 El proposito de el filtro de párticulas Bayesiano es calcular la posterior distribución del estado $x_k$. El filtro de Kalman es la forma cerrada de la solución del modelo del filtro Bayesiano.
 
-\begin{align}
+\begin{align*}
     x_k = M_{k-1} x_{k-1}+ w_{k-1} \\
     y_k = H_k x_k + v_k 
-\end{align}
+\end{align*}
 
 donde $x_k \in \mathbb{R}^n$ es el estado, $y_k \in \mathbb{R}^m$ es el vector de observaciones, $w_{k-1} \sim N(0, Q_{k-1})$ es el error del modelo, $v_k \sim N(0, R_k)$ es el ruido de la medición, la distribución anterior (prior) se distribuye $x_0 \sim N(\mu_0, P_o)$. La matriz $M_{k-1}$ es la matriz de transición del sistema dinámico, y $H_k$ es la matriz de observaciones. 
 
-\begin{align}
+\begin{align*}
     p(x_k| x_{k-1}) = N(x_k | M_{k-1}x_{k-1}, Q_{k-1}),\\
     p(y_k| x_k) = N(y_k| H_k x_k, R_k).
-\end{align}
+\end{align*}
 
 \begin{theorem}[Filtro de Kalman]
 Las ecuaciones del filtrado Bayesiano para el modelo de filtrado lineal se pueden evaluar en forma cerrada, y las distribuciones resultantes son gaussianas:
 \begin{subequations}
 \label{eq:kalman_distributions}
-\begin{align}
+\begin{align*}
 p(x_k \mid y_{k-1}) &= \mathcal{N}(x_k \mid \mu_k,  B_k), \\
 p(x_k \mid y_{k}) &= \mathcal{N}(x_k \mid \mu_k,  B_k), \\
 p(y_k \mid y_{k-1}) &= \mathcal{N}(y_k \mid H_k \mu_k, S_k).
-\end{align}
+\end{align*}
 \end{subequations}
 
 Los parámetros de las distribuciones anteriores se pueden calcular con los siguientes pasos de predicción y actualización del filtro de Kalman.
@@ -417,21 +417,21 @@ Los parámetros de las distribuciones anteriores se pueden calcular con los sigu
     \item \textbf{El paso de predicción es:}
     \begin{subequations}
     \label{eq:kalman_prediction}
-    \begin{align}
+    \begin{align*}
     \mu_k &= M_{k-1} \mu_{k-1}, \\
     B_k &= M_{k-1} B_{k-1} M_{k-1}^T + Q_{k-1}.
-    \end{align}
+    \end{align*}
     \end{subequations}
     \item \textbf{El paso de actualización es:}
         \begin{subequations}
         \label{eq:kalman_update}
-        \begin{align}
+        \begin{align*}
         v_k &= y_k - H_k \mu_k, \\
         S_k &= H_k  B_k H_k^T + R_k, \\
         K_k &= B_k H_k^T S_k^{-1}, \\
         \mu_k &= \mu_k + K_k v_k, \\
         B_k &= B_k - K_k S_k K_k^T.
-        \end{align}
+        \end{align*}
         \end{subequations}
     \end{itemize}
 
@@ -553,10 +553,17 @@ Este último enfoque corresponde con el suavizador de Kalman por ensambles (EnKS
 
 En el árticulo se usa el módulo de fotoquímica basado en GRS de Azzi et al. (1992). GRS consta de siete reacciones químicas que representan la química atmosférica de la formación de  ozono. Después GRS es juntado con el modelo L95. Las reacciones químicas causan un gran problema para la integración numérica pues estás tienen magnitudes muy diferentes y los problemas empiezan a surgir cuando la magnitud de la derivada aumenta, pero la solución no lo hace. En esta situación, el error puede llegar a ser tan grande que termina deteriorando la solución. Los problemas de valor inicial en los que es probable que esto ocurra se denominan ecuaciones rígidas. \cite{burden2011numerical}
 
-El modelo L95-T y L95-GRS se integrarón con RK4, pero como dijimos antes el modelo L95-GRS es rígido, necesita un integrador implícito, en este caso se usa el integrador semi-implícito Rosenbrock de segundo orden, este modelo al ser semi-implícito se convierte en el paso de mayor consumo de tiempo computacional. 
+El modelo Lorenz-95 (L95) es un modelo meteorológico de bajo orden muy popular (Lorenz y Emanuel, 1998). Se trata de un modelo unidimensional, cuyas $M = 40$ variables de estado se distribuyen a lo largo de un círculo en latitudes medias. Está definido por el siguiente conjunto de ecuaciones diferenciales ordinarias:
+$$\frac{dx_m}{dt} = (x_{m+1} - x_{m-2})x_{m-1} - x_m + F, \quad $$
+para $m = 1, \dots, M$. El dominio es periódico (de tipo circular; es decir, $x_{-1} = x_{39}$, $x_0 = x_{40}$ y $x_{41} = x_1$). Se elige $F = 8$, de modo que la dinámica sea caótica, con un tiempo de duplicación de aproximadamente 0,42 unidades de tiempo de Lorenz y 13 exponentes de Lyapunov positivos. Un paso de tiempo de $\Delta t = 0,05$ representa un intervalo temporal de 6 horas en la atmósfera real. El modelo L95 se ha utilizado ampliamente como banco de pruebas y referencia para experimentos de asimilación de datos (\cite{Haussaire2016}). 
+
+Por otro lado, incorpora un módulo de fotoquímica reducido, el Conjunto Genérico de Reacciones (GRS, por sus siglas en inglés). El GRS consta de siete especies químicas destinadas a representar la química troposférica de la formación de ozono a partir de emisiones de compuestos orgánicos volátiles (COV) y óxidos de nitrógeno (NOx).
+
+En el modelo L95-GRS, las variables de viento provenientes del L95 transportan las especies químicas del GRS, dando lugar a un modelo acoplado. Este acoplamiento tiene como objetivo crear un modelo simplificado, de bajo orden, capaz de reproducir la variabilidad característica de la química del ozono a una escala que abarca desde lo regional hasta lo transcontinental (\cite{Haussaire2016})
+
+El modelo L95-GRS se integró con RK4, pero como dijimos antes el modelo L95-GRS es rígido, necesita un integrador implícito, en este caso se usa el integrador semi-implícito Rosenbrock de segundo orden, este modelo al ser semi-implícito se convierte en el paso de mayor consumo de tiempo computacional. 
 
 La solución que se encontró para resolver L95-GRS, es el de hacer programación en paralelo para acortar el tiempo computacional del método semi-implícito o el de programar un método adaptativo que ajuste el paso del integrador dependiendo de las magnitudes.
-
 
 
 
@@ -614,8 +621,6 @@ Estudiar el comportamiento del modelo de Lorenz-95 acoplado con un mecanismo de 
 
 
 
-
-
 \section{Métodos}
 
 
@@ -625,6 +630,9 @@ Estudiar el comportamiento del modelo de Lorenz-95 acoplado con un mecanismo de 
 \section{Discusión}
 
 \section{Conclusiones}
+
+\section{Apendice A: Probabilidad y Estadística}
+
 
 \clearpage
 \nocite{*}
