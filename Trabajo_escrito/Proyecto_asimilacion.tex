@@ -30,23 +30,28 @@
 
 
 
-El tiempo atmosférico es caótico, entonces la nueva pregunta es hasta qué punto la atmósfera es realmente predecible. Tenemos dos fuertes limitantes para responder está pregunta; primero, las observaciones del estado del clima son imperfectas; segundo, no somos capaces de formular las leyes reales que rigen el tiempo meteorológico, y cualquier modelo de las mismas es, inevitablemente, una aproximación. \cite{van2018dynamics}
+Las condiciones atmosferícas son caóticas, entonces la nueva pregunta es hasta qué punto la atmósfera es realmente predecible. Tenemos dos fuertes limitantes para responder está pregunta; primero, las observaciones del estado del clima son imperfectas; segundo, no somos capaces de formular las leyes reales que rigen el tiempo meteorológico, y cualquier modelo de las mismas es, inevitablemente, una aproximación. \cite{van2018dynamics}
 
-%Error de notación, por el idioma del clima
+
 
 En 1963 Edward Lorenz  comprendió que necesitaba el caos para entender la irregularidad de la atmósfera (Lorenz, 1993). Es el mérito de Lorenz que una nueva área exista, la teoría del caos. Esté descubrimiento ayudo a explicar uno de los problemas más importantes de la época, el comportamiento caótico del clima. En particular Lorenz mismo escribió que la atmósfera es un sistema caótico basandose en sus estudios de modelos matemáticos. Lo que llevo a la construcción del modelo Lorenz-63, un modelo tridimensional basado en las 7 ecuaciones de Saltzman. Lorentz descubrió que usando este modelo con dos condiciones iniciales diferentes resulta en dos estados completamente distintos. \cite{van2018dynamics}
 
-%Mencionar brevemente que es Lorenz 96, circulo de latitudes, hablar del modelo más a detalle
+
 
 La predictibilidad de un sistema puede determinarse mediante la tasa a la que un error en el sistema suele crecer o disminuir a medida que aumenta el tiempo (Lorenz, 2006a). El modelo unidimensional Lorenz-95 (L95) simula los vientos a lo largo de un círculo en latitudes medias. Dispone de 40 variables que representan la magnitud y la dirección del viento en 40 ubicaciones. El modelo Lorenz-96 se diseño con esto en mente, para investigar el crecimiento del error y como esto afecta a la predicción de la atmósfera, no debe considerarse como un modelo que representa la atmósfera, sino más bien como un modelo conceptual. La simplicidad de este modelo permite profundizar en la comprensión de problemas que resultan difíciles y para después poder solucionar problemas más difíciles.\cite{van2018dynamics}.
 
 %Antecedentes de Asimilación , párrafo de transición 
+En 1904, V. Bjerknes describió por primera vez la predicción meteorológica como un problema de valores iniciales (\cite{Ghil2022DataAssimilation}) 
+Cuando J. von Neumann y sus colaboradores comenzaron a utilizar computadoras para implementar esta idea, fue muy aparente que los datos iniciales disponibles en aquel entonces eran incompletos, la aparición de los satélites meteorológicos en la década de 1960 ayudo a llenar este vació, pero no era suficiente se necesitaba de otros métodos y tecnologías para poder resolver este problema. 
 
+La asimilación evoluciono desde las correcciones sucesivas y la interpolación polinómica de sus inicios, pasando por el desarrollo de métodos de estimación secuencial (como el filtro de Kalman) y métodos basados en la teoría de control (enfoques variacionales), hasta llegar a los métodos actuales que incorporan el aprendizaje automático (\cite{Ghil2022DataAssimilation}).
+
+La asimilación de datos (DA) se aplica en todas las áreas de las ciencias del clima y en muchos otros campos. En este trabajo nos vamos a enfocar en modelos "sencillos" para probar métodos de asimilación de datos. En especial el presentado por Boquet y Sakov en su artículo \textit{A low-order coupled chemistry meteorology model for testing online and offline data assimilation schemes: {L95-GRS}}
 %Poner un ejemplo, el de como llegar a la luna, del filtro de Kalman.
 
 %Históricamente de Teoría de Control
 
-El árticulo presentado por Boquet y Sakov muestran dos modelos dónde juntan química y meteorología, llamados $L95-GRS$ y $L95-T$, los cuales combinan el sistema caótico de Lorenz-95 con un modelo de química reducida para simular el transporte de contaminantes atmosféricos. Esta herramienta está diseñada para comparar esquemas avanzados de asimilación de datos.
+El artículo presentado por Boquet y Sakov muestran el modelo químico y meteorológico, llamados $L95-GRS$, el cual combina el sistema caótico de Lorenz-95 con un modelo de química reducida para simular el transporte de contaminantes atmosféricos. Esta herramienta está diseñada para comparar esquemas avanzados de asimilación de datos. 
 
 %Para dejar en claro la contribución
 
@@ -66,6 +71,7 @@ Partiendo de esto, podemos cuestionar la necesidad de combinar ambos elementos, 
 
 Por otro lado, si quisiéramos trabajar únicamente con el modelo, esto también conllevaría limitaciones, como que las condiciones iniciales pueden ser imprecisas, los parámetros pueden no representar perfectamente la realidad y el propio modelo puede omitir fenómenos físicos. Incluso si el modelo contemplara todo lo anterior, esto se traduciría en cálculos computacionales desmedidos, además de que las propias aproximaciones numéricas utilizadas ya comprenden sus propios márgenes de error.
 %Usar más sinónimos 
+
 Así, al contemplar ambas fuentes de información, complementarlas mutuamente y considerar las incertidumbres de ambas, la asimilación de datos permite hacer predicciones más precisas, pues el modelo permite describir el fenómeno y con las observaciones podemos corregir el comportamiento del modelo.
 
 Con ello, la asimilación de datos constituye la mejor herramienta para combinar de manera óptima toda la información disponible, siempre que se disponga de un modelo numérico y de observaciones de un sistema dinámico no lineal. (\cite{evensen_data_2022})
@@ -157,8 +163,6 @@ $$
 
 donde $\mathbf{Q}$ y $\mathbf{R}$ son las matrices de covarianza asociadas que describen los errores del instrumento y los errores de representación debido a la discretización.
 
-
-
 \subsubsection{Incertidumbre y representación estadística}
 En los sistemas físicos, los modelos matemáticos y las observaciones experimentales no representan de manera exacta el comportamiento del fenómeno estudiado. Esto se debe a que existen distintas fuentes de incertidumbre, como las limitaciones de los instrumentos de medición, las aproximaciones utilizadas para construir los modelos y los errores introducidos durante los procedimientos numéricos. %errores resultantes del método numérico.
 
@@ -166,86 +170,6 @@ Por esta razón, en la asimilación de datos no es suficiente con conocer el est
 \newline
 
 
-\textbf{Variables aleatorias}
-
-Una variable aleatoria es una función que asigna un valor numérico a cada posible resultado de un experimento aleatorio. Se denota generalmente por una letra mayúscula, como $X$, y su comportamiento queda descrito mediante una distribución de probabilidad.
-
-En el contexto de la asimilación de datos, las variables aleatorias permiten representar matemáticamente las incertidumbres asociadas al modelo y a las observaciones. 
-\newline
-
-\textbf{Esperanza matemática}
-
-La esperanza matemática representa el valor promedio que tomaría una variable aleatoria si el experimento asociado se repitiera un número suficientemente grande de veces. Se denota como $\mathbb{E}[X]$ y, para una variable aleatoria discreta, se define como:
-
-$$
-\mathbb{E}[X] = \sum_i x_i P(X=x_i).
-$$
-
-En el caso de una variable aleatoria continua, se expresa mediante:
-
-$$
-\mathbb{E}[X] = \int_{-\infty}^{\infty} x f_X(x)\,dx,
-$$
-
-donde $f_X(x)$ es la función de densidad de probabilidad de la variable aleatoria.
-
-En la asimilación de datos, la esperanza matemática permite describir el valor medio de los errores. Por ejemplo, es común suponer que los errores de observación tienen media cero, lo que significa que no presentan un sesgo sistemático.
-\newline
-
-\textbf{Varianza}
-
-La varianza permite medir qué tan dispersos se encuentran los valores de una variable aleatoria respecto a su esperanza matemática. Se define como:
-
-$$
-\operatorname{Var}(X) =
-\mathbb{E}\left[(X-\mathbb{E}[X])^2\right].
-$$
-
-Una varianza pequeña indica que los valores tienden a concentrarse alrededor de la media, mientras que una varianza grande indica una mayor dispersión y, por tanto, una mayor incertidumbre.
-\newline
-
-\textbf{Covarianza}
-
-Cuando se trabaja con sistemas que contienen múltiples variables, también es necesario conocer cómo se relacionan sus incertidumbres. Para ello se utiliza la covarianza, que mide la variación conjunta entre dos variables aleatorias $X$ y $Y$:
-
-$$
-\operatorname{Cov}(X,Y) =
-\mathbb{E}\left[
-(X-\mathbb{E}[X])(Y-\mathbb{E}[Y])
-\right].
-$$
-
-Una covarianza positiva indica que ambas variables tienden a desviarse de sus medias en la misma dirección, mientras que una covarianza negativa indica que tienden a hacerlo en direcciones opuestas. Si la covarianza es cero, no existe una relación lineal entre sus desviaciones, aunque esto no implica necesariamente que las variables sean independientes.
-
-Para representar la varianza de cada componente de un vector aleatorio y las covarianzas entre sus componentes, se utiliza una matriz de covarianza. Para un vector de estado $\mathbf{x}\in\mathbb{R}^n$, esta matriz se define como:
-
-$$
-\mathbf{P} =
-\mathbb{E}\left[
-(\mathbf{x}-\mathbb{E}[\mathbf{x}])
-(\mathbf{x}-\mathbb{E}[\mathbf{x}])^T
-\right].
-$$
-
-Los elementos de la diagonal representan las varianzas de cada componente, mientras que los elementos fuera de la diagonal representan las covarianzas entre las distintas componentes del vector.
-\newline
-
-\textbf{Distribución gaussiana}
-
-Una distribución gaussiana, también conocida como distribución normal, es una distribución de probabilidad continua que permite describir variables aleatorias mediante su media y varianza. Para una variable aleatoria $X$ con media $\mu$ y varianza $\sigma^2$, se escribe:
-
-$$
-X \sim \mathcal{N}(\mu,\sigma^2).
-$$
-
-En el caso de un vector aleatorio, se utiliza una distribución gaussiana multivariada, caracterizada por un vector de medias $\boldsymbol{\mu}$ y una matriz de covarianza $\mathbf{P}$:
-
-$$
-\mathbf{x} \sim \mathcal{N}(\boldsymbol{\mu},\mathbf{P}).
-$$
-
-Esta distribución es particularmente importante en la asimilación de datos, ya que permite representar estadísticamente la incertidumbre de los estados del sistema y de las observaciones. Además, constituye uno de los supuestos utilizados en la formulación clásica del filtro de Kalman.
-\newline
 
 \textbf{Matrices de covarianza en la asimilación de datos}
 
@@ -375,14 +299,8 @@ Los modelos a trabajar a lo largo del trabajo son $L95-T$ y $L95-GRS$, para pode
 
 
 
-
-%El corazón de la asimilación de datos, consiste en en estimar el estado de una variable que no conozco a partir de otra observada, todo este proceso además de manera óptima. 
-
-
-
 \subsection{Filtro de Kalman por ensambles}
 
-El Filtro de Kalman por Ensambles es una evolución del Filtro de Kalman, cuando Kalman propuso el método este tuvo mucho éxito para problemas no lineales.
 
 \subsubsection{Filtro de Kalman}
 
@@ -561,9 +479,8 @@ Por otro lado, incorpora un módulo de fotoquímica reducido, el Conjunto Genér
 
 En el modelo L95-GRS, las variables de viento provenientes del L95 transportan las especies químicas del GRS, dando lugar a un modelo acoplado. Este acoplamiento tiene como objetivo crear un modelo simplificado, de bajo orden, capaz de reproducir la variabilidad característica de la química del ozono a una escala que abarca desde lo regional hasta lo transcontinental (\cite{Haussaire2016})
 
-El modelo L95-GRS se integró con RK4, pero como dijimos antes el modelo L95-GRS es rígido, necesita un integrador implícito, en este caso se usa el integrador semi-implícito Rosenbrock de segundo orden, este modelo al ser semi-implícito se convierte en el paso de mayor consumo de tiempo computacional. 
+El modelo L95-GRS se integró con RK4, pero como dijimos antes el modelo L95-GRS es rígido, necesita un integrador implícito, en este caso se usa el integrador semi-implícito Rosenbrock de segundo orden, este modelo al ser semi-implícito se convierte en el paso de mayor consumo de tiempo computacional (\cite{Haussaire2016}).
 
-La solución que se encontró para resolver L95-GRS, es el de hacer programación en paralelo para acortar el tiempo computacional del método semi-implícito o el de programar un método adaptativo que ajuste el paso del integrador dependiendo de las magnitudes.
 
 
 
@@ -632,6 +549,87 @@ Estudiar el comportamiento del modelo de Lorenz-95 acoplado con un mecanismo de 
 \section{Conclusiones}
 
 \section{Apendice A: Probabilidad y Estadística}
+
+\textbf{Variables aleatorias}
+
+Una variable aleatoria es una función que asigna un valor numérico a cada posible resultado de un experimento aleatorio. Se denota generalmente por una letra mayúscula, como $X$, y su comportamiento queda descrito mediante una distribución de probabilidad.
+
+En el contexto de la asimilación de datos, las variables aleatorias permiten representar matemáticamente las incertidumbres asociadas al modelo y a las observaciones. 
+\newline
+
+\textbf{Esperanza matemática}
+
+La esperanza matemática representa el valor promedio que tomaría una variable aleatoria si el experimento asociado se repitiera un número suficientemente grande de veces. Se denota como $\mathbb{E}[X]$ y, para una variable aleatoria discreta, se define como:
+
+$$
+\mathbb{E}[X] = \sum_i x_i P(X=x_i).
+$$
+
+En el caso de una variable aleatoria continua, se expresa mediante:
+
+$$
+\mathbb{E}[X] = \int_{-\infty}^{\infty} x f_X(x)\,dx,
+$$
+
+donde $f_X(x)$ es la función de densidad de probabilidad de la variable aleatoria.
+
+En la asimilación de datos, la esperanza matemática permite describir el valor medio de los errores. Por ejemplo, es común suponer que los errores de observación tienen media cero, lo que significa que no presentan un sesgo sistemático.
+\newline
+
+\textbf{Varianza}
+
+La varianza permite medir qué tan dispersos se encuentran los valores de una variable aleatoria respecto a su esperanza matemática. Se define como:
+
+$$
+\operatorname{Var}(X) =
+\mathbb{E}\left[(X-\mathbb{E}[X])^2\right].
+$$
+
+Una varianza pequeña indica que los valores tienden a concentrarse alrededor de la media, mientras que una varianza grande indica una mayor dispersión y, por tanto, una mayor incertidumbre.
+\newline
+
+\textbf{Covarianza}
+
+Cuando se trabaja con sistemas que contienen múltiples variables, también es necesario conocer cómo se relacionan sus incertidumbres. Para ello se utiliza la covarianza, que mide la variación conjunta entre dos variables aleatorias $X$ y $Y$:
+
+$$
+\operatorname{Cov}(X,Y) =
+\mathbb{E}\left[
+(X-\mathbb{E}[X])(Y-\mathbb{E}[Y])
+\right].
+$$
+
+Una covarianza positiva indica que ambas variables tienden a desviarse de sus medias en la misma dirección, mientras que una covarianza negativa indica que tienden a hacerlo en direcciones opuestas. Si la covarianza es cero, no existe una relación lineal entre sus desviaciones, aunque esto no implica necesariamente que las variables sean independientes.
+
+Para representar la varianza de cada componente de un vector aleatorio y las covarianzas entre sus componentes, se utiliza una matriz de covarianza. Para un vector de estado $\mathbf{x}\in\mathbb{R}^n$, esta matriz se define como:
+
+$$
+\mathbf{P} =
+\mathbb{E}\left[
+(\mathbf{x}-\mathbb{E}[\mathbf{x}])
+(\mathbf{x}-\mathbb{E}[\mathbf{x}])^T
+\right].
+$$
+
+Los elementos de la diagonal representan las varianzas de cada componente, mientras que los elementos fuera de la diagonal representan las covarianzas entre las distintas componentes del vector.
+\newline
+
+\textbf{Distribución gaussiana}
+
+Una distribución gaussiana, también conocida como distribución normal, es una distribución de probabilidad continua que permite describir variables aleatorias mediante su media y varianza. Para una variable aleatoria $X$ con media $\mu$ y varianza $\sigma^2$, se escribe:
+
+$$
+X \sim \mathcal{N}(\mu,\sigma^2).
+$$
+
+En el caso de un vector aleatorio, se utiliza una distribución gaussiana multivariada, caracterizada por un vector de medias $\boldsymbol{\mu}$ y una matriz de covarianza $\mathbf{P}$:
+
+$$
+\mathbf{x} \sim \mathcal{N}(\boldsymbol{\mu},\mathbf{P}).
+$$
+
+Esta distribución es particularmente importante en la asimilación de datos, ya que permite representar estadísticamente la incertidumbre de los estados del sistema y de las observaciones. Además, constituye uno de los supuestos utilizados en la formulación clásica del filtro de Kalman.
+\newline
 
 
 \clearpage
