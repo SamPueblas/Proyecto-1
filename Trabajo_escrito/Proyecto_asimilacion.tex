@@ -290,9 +290,11 @@ Según Asch et al. (2016), los métodos de asimilación de datos se clasifican e
 
 \subsubsection{Aplicación en los modelos del proyecto}
 
-Los modelos a trabajar a lo largo del trabajo son $L95-T$ y $L95-GRS$, para poder realizar la asimilación.
+Los modelos a trabajar a lo largo del trabajo son $L95-T$ y $L95-GRS$, para poder realizar la asimilación. 
 
+El uso del IEnKS (*Iterative Ensemble Kalman Smoother*) se justifica porque combina las principales ventajas de los métodos variacionales (como 4D-Var) y de los métodos por ensamble (como el EnKF) (\cite{Haussaire2016}).
 
+A diferencia del 4D-Var convencional, el IEnKS genera un ensamble posterior al finalizar el análisis. Esto permite transferir de forma natural las covarianzas de error y las incertidumbres de un ciclo de asimilación al siguiente (\cite{Haussaire2016}).
 
 % Hacer un salto entre partes, como hablar de los métodos y su clasificación. Explicar porqué vamos a usar el filtro de Kalman, con las hipótesis del trabajo.
 
@@ -304,22 +306,22 @@ Los modelos a trabajar a lo largo del trabajo son $L95-T$ y $L95-GRS$, para pode
 
 \subsubsection{Filtro de Kalman}
 
-El proposito de el filtro de párticulas Bayesiano es calcular la posterior distribución del estado $x_k$. El filtro de Kalman es la forma cerrada de la solución del modelo del filtro Bayesiano.
+El propósito de el filtro de Kalman es calcular la posterior distribución del estado $x_k$. 
 
 \begin{align*}
     x_k = M_{k-1} x_{k-1}+ w_{k-1} \\
     y_k = H_k x_k + v_k 
 \end{align*}
 
-donde $x_k \in \mathbb{R}^n$ es el estado, $y_k \in \mathbb{R}^m$ es el vector de observaciones, $w_{k-1} \sim N(0, Q_{k-1})$ es el error del modelo, $v_k \sim N(0, R_k)$ es el ruido de la medición, la distribución anterior (prior) se distribuye $x_0 \sim N(\mu_0, P_o)$. La matriz $M_{k-1}$ es la matriz de transición del sistema dinámico, y $H_k$ es la matriz de observaciones. 
+donde $x_k \in \mathbb{R}^n$ es el estado, $y_k \in \mathbb{R}^m$ es el vector de observaciones, $w_{k-1} \sim N(0, Q_{k-1})$ es el error del modelo, $v_k \sim N(0, R_k)$ es el ruido de la medición, la distribución anterior (prior) se distribuye $x_0 \sim N(\mu_0, P_o)$. $M_{k-1}$ es el operador dinámico, y $H_k$ es el operador de observaciones.
 
 \begin{align*}
-    p(x_k| x_{k-1}) = N(x_k | M_{k-1}x_{k-1}, Q_{k-1}),\\
-    p(y_k| x_k) = N(y_k| H_k x_k, R_k).
+    p(x_k| x_{k-1}) = N(x_k | \mathbf{M}_{k-1}x_{k-1}, \mathbf{Q}_{k-1}),\\
+    p(y_k| x_k) = N(y_k| \mathbf{H}_k x_k, \mathbf{R}_k).
 \end{align*}
 
 \begin{theorem}[Filtro de Kalman]
-Las ecuaciones del filtrado Bayesiano para el modelo de filtrado lineal se pueden evaluar en forma cerrada, y las distribuciones resultantes son gaussianas:
+Las ecuaciones de la recursión Bayesiana para el modelo de filtrado lineal se pueden evaluar de forma cerrada, y las distribuciones resultantes son gaussianas:
 \begin{subequations}
 \label{eq:kalman_distributions}
 \begin{align*}
@@ -336,39 +338,39 @@ Los parámetros de las distribuciones anteriores se pueden calcular con los sigu
     \begin{subequations}
     \label{eq:kalman_prediction}
     \begin{align*}
-    \mu_k &= M_{k-1} \mu_{k-1}, \\
-    B_k &= M_{k-1} B_{k-1} M_{k-1}^T + Q_{k-1}.
+    \mu_k &= \mathbf{M}_{k-1} \mu_{k-1}, \\
+    \mathbf{B}_k &= \mathbf{M}_{k-1} \mathbf{B}_{k-1} \mathbf{M}_{k-1}^T + \mathbf{Q}_{k-1}.
     \end{align*}
     \end{subequations}
     \item \textbf{El paso de actualización es:}
         \begin{subequations}
         \label{eq:kalman_update}
         \begin{align*}
-        v_k &= y_k - H_k \mu_k, \\
-        S_k &= H_k  B_k H_k^T + R_k, \\
-        K_k &= B_k H_k^T S_k^{-1}, \\
-        \mu_k &= \mu_k + K_k v_k, \\
-        B_k &= B_k - K_k S_k K_k^T.
+        v_k &= y_k - \mathbf{H}_k \mu_k, \\
+        \mathbf{S}_k &= \mathbf{H}_k  \mathbf{B}_k \mathbf{H}_k^T + \mathbf{R}_k, \\
+        \mathbf{K}_k &= \mathbf{B}_k \mathbf{H}_k^T \mathbf{S}_k^{-1}, \\
+        \mu_k &= \mu_k + \mathbf{K}_k v_k, \\
+        \mathbf{B}_k &= \mathbf{B}_k - \mathbf{K}_k \mathbf{S}_k \mathbf{K}_k^T.
         \end{align*}
         \end{subequations}
     \end{itemize}
 
-La recursión se inicia a partir de la media a priori $\mu_0$ y la covarianza $B_0$.
-\end{theorem}
+La recursión se inicia a partir de la media a priori $\mu_0$ y la covarianza $B_0$. (\cite{sarkka2023bayesian})
+\end{theorem} 
 
 Evensen (1994) propuso un método mejorado para calcular las covarianzas de estado en sistemas no lineales, el cual evita el problema principal del filtro de Kalman extendido \cite{gomez-hernandez_ensemble_2023}.
 
 Para aliviar el costo computacional, se usa una aproximación por ensambles: 
 
 \begin{definicion}[Aproximación por Ensambles]
-    Es posible representar una matriz de covarianza mediante un conjunto de estados de bajo rango, con un número de realizaciones menor que la dimensión del estado.
-\end{definicion}
+    Es posible representar una matriz de covarianza mediante un conjunto de estados de bajo rango, con un número de realizaciones menor que la dimensión del estado.(\cite{evensen_data_2022})
+\end{definicion} 
 
 Este método usa un conjunto finito de vectores de estado para aproximar la matriz de covarianza de error $B$. 
 
 \subsubsection{Matriz de Ensamble}
 
-En el filtro de Kalman por ensambles Evansen reemplaza trabajar con la esperanza y la covarianza, trabajar con un ensamble de realizaciones, luego con los pronósticos individuales, se calcula de forma empírica la media del estado y la matriz de covarianza de los errores del pronóstico. \cite{evensen_data_2022}
+En el filtro de Kalman por ensambles Evansen reemplaza trabajar con la esperanza y la covarianza, trabajar con un ensamble de realizaciones, luego con los pronósticos individuales, se calcula de forma empírica la media del estado y la matriz de covarianza de los errores del pronóstico (\cite{evensen_data_2022}).
 
 Empezamos definiendo el prior ensamble de N realizaciones del modelo, $x_j \in \mathbb{R}^n$ guardadas en la matriz $\mathbf{X} \in \mathbb{R}^{nxN}$.
 
@@ -466,22 +468,61 @@ Este último enfoque corresponde con el suavizador de Kalman por ensambles (EnKS
 \end{algorithmic}
 \end{algorithm}
 
+El IEnKS es un método variacional por Ensambles (EnVar). Resuelve un problema variacional a lo largo de una ventana de asimilación de datos (DAW). Debido a que puede resolver problemas variacionales no lineales, tiene una ventaja sobre un filtro de Kalman por ensambles (\cite{Haussaire2016}). En particular, se sabe que maneja muy bien la estimación de parámetros, así como los modelos no lineales (Bocquet y Sakov, 2013, 2014). 
+
+A diferencia del 4D-Var, se genera un conjunto posterior como resultado del análisis utilizando técnicas conocidas en el filtrado determinista de Kalman por ensambles. Luego, el IEnKS propaga el conjunto actualizado, lo que permite una mejor transferencia de los errores de una actualización a la siguiente (\cite{Haussaire2016}).
+
+Se usara el algoritmo IEnKS para el modelo fotoquímico L95-GRS.
+
+\begin{algorithm}[htbp]
+\caption{Un ciclo del IEnKS con retardo-$L$ / desplazamiento-$S$ / SDA / paquete (\textit{bundle}) / Gauss-Newton.}
+\label{alg:ienks}
+\begin{algorithmic}[1]
+    \State $j = 0$, $\boldsymbol{w} = \mathbf{0}$
+    \State $\boldsymbol{x}_0^{(0)} = \mathbf{E}_0 \mathbf{1} / N$
+    \State $\mathbf{A}_0 = \mathbf{E}_0 - \boldsymbol{x}_0^{(0)} \mathbf{1}^{\mathrm{T}}$
+    \Repeat
+        \State $\boldsymbol{x}_0 = \boldsymbol{x}_0^{(0)} + \mathbf{A}_0 \boldsymbol{w}$
+        \State $\mathbf{E}_0 = \boldsymbol{x}_0 \mathbf{1}^{\mathrm{T}} + \epsilon \mathbf{A}_0$
+        \For{$k = 1, \dots, L$}
+            \State $\mathbf{E}_k = \mathcal{M}_{k \leftarrow k-1}(\mathbf{E}_{k-1})$
+            \If{$k \in [L - S + 1, L - 1]$}
+                \State $\overline{\boldsymbol{y}}_k = H_k(\mathbf{E}_k) \mathbf{1} / N$
+                \State $\mathbf{Y}_k = (H_k(\mathbf{E}_k) - \overline{\boldsymbol{y}}_k \mathbf{1}^{\mathrm{T}}) / \epsilon$
+            \EndIf
+        \EndFor
+        \State $\overline{\boldsymbol{y}}_L = H_L(\mathbf{E}_L) \mathbf{1} / N$
+        \State $\mathbf{Y}_L = (H_L(\mathbf{E}_L) - \overline{\boldsymbol{y}}_L \mathbf{1}^{\mathrm{T}}) / \epsilon$
+        \State $\nabla \widetilde{\mathcal{J}} = (N - 1)\boldsymbol{w} - \sum_{k=L-S+1}^{L} \mathbf{Y}_k^{\mathrm{T}} \mathbf{R}_k^{-1} (\boldsymbol{y}_k - \overline{\boldsymbol{y}}_k)$
+        \State $\widetilde{\mathcal{H}} = (N - 1)\mathbf{I}_N + \sum_{k=L-S+1}^{L} \mathbf{Y}_k^{\mathrm{T}} \mathbf{R}_k^{-1} \mathbf{Y}_k$
+        \State Resolver $\widetilde{\mathcal{H}} \Delta \boldsymbol{w} = \nabla \widetilde{\mathcal{J}}$
+        \State $\boldsymbol{w} := \boldsymbol{w} - \Delta \boldsymbol{w}$
+        \State $j := j + 1$
+    \Until{$\|\Delta \boldsymbol{w}\| \le e \quad \text{o} \quad j \ge j_{\max}$}
+    \State $\mathbf{E}_0 = \boldsymbol{x}_0 \mathbf{1}^{\mathrm{T}} + \sqrt{N - 1} \mathbf{A}_0 \widetilde{\mathcal{H}}^{-\frac{1}{2}} \mathbf{U}$
+    \State $\mathbf{E}_S = \mathcal{M}_{S \leftarrow 0}(\mathbf{E}_0)$
+    \State $\overline{\boldsymbol{x}}_s = \mathbf{E}_S \mathbf{1} / N$
+    \State $\mathbf{E}_S := \overline{\boldsymbol{x}}_S \mathbf{1}^{\mathrm{T}} + \lambda \left(\mathbf{E}_S - \overline{\boldsymbol{x}}_S \mathbf{1}^{\mathrm{T}}\right)$
+\end{algorithmic}
+\end{algorithm}
+
 
 \subsection{Sistemas ODE rígidos}
 
-En el árticulo se usa el módulo de fotoquímica basado en GRS de Azzi et al. (1992). GRS consta de siete reacciones químicas que representan la química atmosférica de la formación de  ozono. Después GRS es juntado con el modelo L95. Las reacciones químicas causan un gran problema para la integración numérica pues estás tienen magnitudes muy diferentes y los problemas empiezan a surgir cuando la magnitud de la derivada aumenta, pero la solución no lo hace. En esta situación, el error puede llegar a ser tan grande que termina deteriorando la solución. Los problemas de valor inicial en los que es probable que esto ocurra se denominan ecuaciones rígidas. \cite{burden2011numerical}
+En el artículo se usa el módulo de fotoquímica basado en GRS de Azzi et al. (1992). El Conjunto Genérico de Reacciones (GRS, por sus siglas en inglés). El GRS consta de siete especies químicas destinadas a representar la química tropósferica de la formación de ozono a partir de emisiones de compuestos orgánicos volátiles (COV) y óxidos de nitrógeno (NOx) (\cite{Haussaire2016}).
+
 
 El modelo Lorenz-95 (L95) es un modelo meteorológico de bajo orden muy popular (Lorenz y Emanuel, 1998). Se trata de un modelo unidimensional, cuyas $M = 40$ variables de estado se distribuyen a lo largo de un círculo en latitudes medias. Está definido por el siguiente conjunto de ecuaciones diferenciales ordinarias:
 $$\frac{dx_m}{dt} = (x_{m+1} - x_{m-2})x_{m-1} - x_m + F, \quad $$
 para $m = 1, \dots, M$. El dominio es periódico (de tipo circular; es decir, $x_{-1} = x_{39}$, $x_0 = x_{40}$ y $x_{41} = x_1$). Se elige $F = 8$, de modo que la dinámica sea caótica, con un tiempo de duplicación de aproximadamente 0,42 unidades de tiempo de Lorenz y 13 exponentes de Lyapunov positivos. Un paso de tiempo de $\Delta t = 0,05$ representa un intervalo temporal de 6 horas en la atmósfera real. El modelo L95 se ha utilizado ampliamente como banco de pruebas y referencia para experimentos de asimilación de datos (\cite{Haussaire2016}). 
 
-Por otro lado, incorpora un módulo de fotoquímica reducido, el Conjunto Genérico de Reacciones (GRS, por sus siglas en inglés). El GRS consta de siete especies químicas destinadas a representar la química troposférica de la formación de ozono a partir de emisiones de compuestos orgánicos volátiles (COV) y óxidos de nitrógeno (NOx).
-
 En el modelo L95-GRS, las variables de viento provenientes del L95 transportan las especies químicas del GRS, dando lugar a un modelo acoplado. Este acoplamiento tiene como objetivo crear un modelo simplificado, de bajo orden, capaz de reproducir la variabilidad característica de la química del ozono a una escala que abarca desde lo regional hasta lo transcontinental (\cite{Haussaire2016})
 
+ 
+Las reacciones químicas causan un gran problema para la integración numérica pues estás tienen magnitudes muy diferentes y los problemas empiezan a surgir cuando la magnitud de la derivada aumenta, pero la solución no lo hace. En esta situación, el error puede llegar a ser tan grande que termina deteriorando la solución. Los problemas de valor inicial en los que es probable que esto ocurra se denominan ecuaciones rígidas. \cite{burden2011numerical}
+
+
 El modelo L95-GRS se integró con RK4, pero como dijimos antes el modelo L95-GRS es rígido, necesita un integrador implícito, en este caso se usa el integrador semi-implícito Rosenbrock de segundo orden, este modelo al ser semi-implícito se convierte en el paso de mayor consumo de tiempo computacional (\cite{Haussaire2016}).
-
-
 
 
 \subsection{Problema de contaminación atmosférica en México}
