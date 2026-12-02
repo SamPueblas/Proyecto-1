@@ -117,6 +117,58 @@ def ienks_cycle(
     return E_S, x0, j
 
 
+def etkf_cycle(E_forecast, y, H, R_inv):
+    """Actualiza un ensamble con el Ensemble Transform Kalman Filter (ETKF).
+
+    Este es el caso particular del IEnKS con ventana de asimilación L = 0.
+    Cada columna de ``E_forecast`` corresponde a un miembro del ensamble
+    en el instante de la observación. La función devuelve el ensamble
+    de análisis en ese mismo instante, sin propagarlo mediante el modelo.
+
+    Parámetros
+    ----------
+    E_forecast : ndarray, forma (M, N)
+        Ensamble de pronóstico, con N miembros por columnas.
+    y : array_like, forma (P,)
+        Vector de observación.
+    H : callable
+        Operador de observación.
+    R_inv : ndarray, forma (P, P)
+        Matriz inversa de covarianza del error observacional.
+
+    Returns
+    -------
+    ndarray, forma (M, N)
+        Ensamble de análisis ETKF.
+    """
+    M, N = E_forecast.shape
+    y = np.asarray(y).reshape(-1, 1)
+
+    x_mean = np.mean(E_forecast, axis=1, keepdims=True)
+    A = E_forecast - x_mean
+
+    HE = np.column_stack([H(E_forecast[:, n]) for n in range(N)])
+    y_mean = np.mean(HE, axis=1, keepdims=True)
+    Y = HE - y_mean
+
+    C = np.eye(N) + (Y.T @ R_inv @ Y) / (N - 1)
+    innovation = y - y_mean
+
+    weights = np.linalg.solve(
+        C,
+        (Y.T @ R_inv @ innovation) / (N - 1)
+    )
+
+    x_analysis = x_mean + A @ weights
+
+    eigvals, eigvecs = np.linalg.eigh(C)
+    transform = eigvecs @ np.diag(1.0 / np.sqrt(eigvals)) @ eigvecs.T
+    A_analysis = A @ transform
+
+    return x_analysis + A_analysis
+
+
+
 def make_M_step(t_window_start, Dt):
     def M_step(x_vec, k_prev, k_curr):
         # Fijar el tiempo exacto correspondiente al paso k_prev de la ventana
