@@ -370,34 +370,45 @@ Este método usa un conjunto finito de vectores de estado para aproximar la matr
 
 \subsubsection{Matriz de Ensamble}
 
-En el filtro de Kalman por ensambles Evansen reemplaza trabajar con la esperanza y la covarianza, trabajar con un ensamble de realizaciones, luego con los pronósticos individuales, se calcula de forma empírica la media del estado y la matriz de covarianza de los errores del pronóstico (\cite{evensen_data_2022}).
+En el filtro de Kalman por ensambles, Evensen reemplaza el trabajo con la esperanza y la covarianza por un ensamble de realizaciones; luego, con los pronósticos individuales, se calcula de forma empírica la media del estado y la matriz de covarianza de los errores del pronóstico (\cite{evensen_data_2022}).
 
-Empezamos definiendo el prior ensamble de N realizaciones del modelo, $x_j \in \mathbb{R}^n$ guardadas en la matriz $\mathbf{X} \in \mathbb{R}^{nxN}$.
+Empezamos definiendo el ensamble \textit{prior} de $N$ realizaciones del modelo, $\mathbf{x}_j \in \mathbb{R}^n$, guardadas en la matriz $\mathbf{X} \in \mathbb{R}^{n \times N}$:
 
-$$\mathbf{X} = (\mathbf{x_1^b}, \mathbf{x_2^b} \dots , \mathbf{x_N^b})$$
+$$\mathbf{X} = (\mathbf{x}_1^b, \mathbf{x}_2^b, \dots, \mathbf{x}_N^b)$$
 
-Definimos la proyección $\Pi \in \mathbb{R}^{NXN}$ como:
+Definimos la proyección $\mathbf{\Pi} \in \mathbb{R}^{N \times N}$ como:
 
-$$ \mathbf{\Pi} = (\mathbb{I} - \frac{1}{N}\mathbf{11}^T)/ \sqrt{N-1}$$
+$$\mathbf{\Pi} = \left(\mathbb{I} - \frac{1}{N}\mathbf{11}^T\right) / \sqrt{N-1}$$
 
-$$ A = \mathbf{X}\mathbf{\Pi} $$
+$$\mathbf{A} = \mathbf{X}\mathbf{\Pi}$$
 
-$$\bar{\mathbf{B}} = \mathbf{AA^T}$$
-De esta manera definimos las otras matrices de covarianza. El ensamble de observaciones, donde $D \in \mathbf{R}^{mxN}$ con el vector de observaciones $d \in \mathbf{R}^m$
+$$\bar{\mathbf{B}} = \mathbf{A}\mathbf{A}^T$$
 
-$$ \mathbf{D} = d\mathbf{1}^T + \sqrt{N - 1\mathbf{E}}$$
+De esta manera definimos las otras matrices de covarianza. El ensamble de observaciones, donde $\mathbf{D} \in \mathbb{R}^{m \times N}$ con el vector de observaciones $\mathbf{d} \in \mathbb{R}^m$:
 
-%Me falta cambiar la notación de está matriz
+$$\mathbf{D} = \mathbf{d}\mathbf{1}^T + \sqrt{N - 1}\mathbf{E}$$
 
-donde $\mathbf{E} \in \mathbb{R}^{mx N}$ es la matriz de perturbación cuyas columnas se muestrean a partir de $N (0, \mathbf{R})$ dividida por $\sqrt{N-1}$. Entonces definimos el ensamble de la matriz de Perturbaciones es el siguiente: 
+donde $\mathbf{E} \in \mathbb{R}^{m \times N}$ es la matriz de perturbación cuyas columnas se muestrean a partir de $\mathcal{N}(0, \mathbf{R})$ dividida por $\sqrt{N-1}$. Entonces, definimos la covarianza empírica del error de observación como: 
 
-$$\bar{\mathbf{R}} = \mathbf{EE^T}$$
+$$\bar{\mathbf{R}} = \mathbf{E}\mathbf{E}^T$$
 
-Finalmente Definimos el ensamble de predicciones:
+Finalmente, definimos el ensamble de predicciones en el espacio de observaciones aplicando el operador de observaciones $\mathcal{H}(\cdot)$:
 
-$$\mathbf{\Upsilon} = g(\mathbf{Z})$$
+$$\mathbf{\Upsilon} = \mathcal{H}(\mathbf{X})$$
 
-$$\mathbf{Y} = \mathbf{\Upsilon \Pi} $$
+$$\mathbf{Y} = \mathbf{\Upsilon}\mathbf{\Pi}$$
+
+\subsubsection{Filtro de Kalman por Ensambles (EnKF)}
+
+Evensen (2003) reformula el Filtro de Kalman Extendido al Filtro de Kalman por Ensambles:
+
+$$\mathbf{X}^a = \mathbf{X}^f + \mathbf{A}^f (\mathbf{Y}^f)^T \left( \mathbf{Y}^f (\mathbf{Y}^f)^T + \mathbf{E}\mathbf{E}^T \right)^{-1} \left( \mathbf{D} - \mathcal{H}(\mathbf{X}^f) \right)$$
+
+$$\mathbf{X}^a = \mathbf{X}^f + \mathbf{A}^f \mathbf{W}$$
+
+donde la matriz de pesos $\mathbf{W}$ se define como:
+
+$$\mathbf{W} = (\mathbf{Y}^f)^T \left( \mathbf{Y}^f (\mathbf{Y}^f)^T + \mathbf{E}\mathbf{E}^T \right)^{-1} \left( \mathbf{D} - \mathcal{H}(\mathbf{X}^f) \right)$$
 
 \subsubsection{Filtro de Kalman por Ensambles (EnKF)}
 
@@ -413,13 +424,26 @@ $$\mathbf{W} = (\mathbf{Y}^f)^T \left( \mathbf{Y}^f (\mathbf{Y}^f)^T + \mathbf{E
 
 
 \subsubsection{Suavizador de Kalman por Ensambles (EnKS)}
-La formulación anterior es lo suficientemente flexible como para incorporar las actualizaciones provenientes de ventanas anteriores al vector de estado y actualizar de forma recursiva el estado del modelo tanto en la ventana actual como en algunas ventanas previas. 
+La formulación anterior es lo suficientemente flexible como para incorporar las actualizaciones provenientes de ventanas anteriores al vector de estado y actualizar de forma recursiva el estado del modelo, tanto en la ventana actual $k$ como en las $L$ ventanas previas (lo que corresponde a un Suavizador de Kalman por Ensambles o EnKS). Para ello, definimos el vector de estado aumentado de cada realización $j$ apilando los estados desde el instante $k-L$ hasta $k$:
 
-$$ \Upsilon = h (X)$$, 
-Usando está formulación, podemos definir como deseemos el vector de estado.
+$$\tilde{\mathbf{x}}_j = \begin{pmatrix} \mathbf{x}_{j, k-L} \\ \vdots \\ \mathbf{x}_{j, k-1} \\ \mathbf{x}_{j, k} \end{pmatrix} \in \mathbb{R}^{n(L+1)}$$
 
-Este último enfoque corresponde con el suavizador de Kalman por ensambles (EnKS, por sus siglas en inglés), tal como fue introducido por Evensen y Van Leeuwen (2000). La diferencia principal entre los dos ensambles radica en la definición del vector de estado que se está actualizando.
-\cite{evensen_data_2022}
+De este modo, la matriz del ensamble aumentado $\tilde{\mathbf{X}} \in \mathbb{R}^{n(L+1) \times N}$ conserva la misma estructura de actualización:
+
+$$\mathbf{\Upsilon} = \mathcal{H}(\tilde{\mathbf{X}})$$
+
+Usando esta formulación, podemos definir la longitud del rezago $L$ según nuestras necesidades, dejando que el operador de observaciones $\mathcal{H}(\cdot)$ proyecte el ensamble aumentado hacia el espacio de observaciones disponible en la ventana actual (\cite{evensen_data_2022}).
+
+
+Al extender el vector de estado para abarcar una ventana de rezago de longitud $L$, el ensamble aumentado en el paso actual $k$ se expresa como $\tilde{\mathbf{X}}_k^f \in \mathbb{R}^{n(L+1) \times N}$, con su correspondiente matriz de anomalías $\tilde{\mathbf{A}}_k^f = \tilde{\mathbf{X}}_k^f \mathbf{\Pi}$.
+
+Dado que las observaciones $\mathbf{d}_k \in \mathbb{R}^m$ se toman en la ventana actual, el operador de observaciones $\mathcal{H}(\cdot)$ actúa únicamente sobre el bloque correspondiente al instante $k$:
+
+$$\mathbf{\Upsilon}_k^f = \mathcal{H}(\tilde{\mathbf{X}}_k^f)$$
+
+Con esto, la ecuación de actualización del filtro permanece idéntica en forma, pero propaga la corrección de la ventana $k$ hacia atrás en el tiempo de manera recursiva:
+
+$$\tilde{\mathbf{X}}_k^a = \tilde{\mathbf{X}}_k^f + \tilde{\mathbf{A}}_k^f (\mathbf{Y}_k^f)^T \left( \mathbf{Y}_k^f (\mathbf{Y}_k^f)^T + \mathbf{E}_k\mathbf{E}_k^T \right)^{-1} \left( \mathbf{D}_k - \mathcal{H}(\tilde{\mathbf{X}}_k^f) \right)$$
 
 \begin{algorithm}[htbp]
 \caption{Recursión mediante EnKF utilizando diversas configuraciones de filtros y suavizadores}
@@ -572,14 +596,30 @@ Estudiar el comportamiento del modelo de Lorenz-95 acoplado con un mecanismo de 
 \begin{itemize}
     \item Identificar los parámetros del modelo que deben ajustarse para representar las condiciones de contaminación atmosférica de la Ciudad de México, así como las fuentes de información necesarias para su estimación.
     \item Implementar y ejecutar el modelo mediante el código computacional proporcionado por los autores, considerando los ajustes paramétricos correspondientes al escenario de estudio.
-    \item Aplicar técnicas de asimilación de datos, particularmente el Suavizador de Kalman en Ensamble Iterativo (IEnKS), para estudiar la incorporación de observaciones en la estimación del estado del modelo. 
-    \item Determinar el impacto de incorporar una observación en el desempeño del modelo mediante experimentos numéricos.
-    \item Obtener y analizar gráficas similares a las presentadas en la figura 8 del artículo de referencia, con el fin de comparar el comportamiento del modelo bajo las condiciones experimentales consideradas.
+    \item Aplicar técnicas de asimilación de datos, particularmente el Suavizador Iterativo de Kalman por Ensambles (IEnKS), para estudiar la incorporación de observaciones sintéticas en la estimación del estado del modelo. 
+    \item Determinar el impacto de incorporar una observación sintética en el desempeño del modelo mediante experimentos numéricos con el fin de comparar el comportamiento del modelo bajo las condiciones experimentales consideradas.
+    
 \end{itemize}
 
 
 
 \section{Métodos}
+
+\subsection{Implementación y caso de prueba}
+
+Primero con el código proporcionado por el artículo \textit{A low-order coupled chemistry meteorology model for testing online and offline data assimilation schemes: {L95-GRS}}, importamos el modelo L95-GRS y hacemos un nature run.
+
+La gráfica del nature run no puede ser igual a la del artículo pues no se dice que semilla para la aleatoriedad se está usando. Los parámetros que usan en el artículo se  resume en la siguiente tabla: 
+
+La gráfica nos arroja resultados similares a los del artículo, usando una semilla de $np.random.seed(31416)$, que nos dice del funcionamiento correcto del modelo.
+%Usar de que el paquete para código
+
+\begin{figure}
+    \centering
+    \includegraphics[width=0.9\linewidth]{Figures/Figure_1.png}
+    \caption{Nature Run con parámetros del artículo}
+    \label{fig:placeholder}
+\end{figure}
 
 
 

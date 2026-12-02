@@ -26,6 +26,8 @@ import matplotlib.pyplot as plt
 import l95grs_release as model
 from l95grs_release import Hybrid as scheme
 
+np.random.seed(31416)
+
 Nt = 1000  # Number of time steps
 Nts = 2000 # Number of time steps of the spinup
 
@@ -133,3 +135,4 @@ plt.tick_params(axis='both', which='major', labelsize=7)
 plt.title('SGN', fontsize = 8)
 plt.savefig('run2.pdf')
 plt.show()
+
