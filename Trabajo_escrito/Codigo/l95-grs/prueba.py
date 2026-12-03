@@ -9,6 +9,7 @@ import assimilation as method
 # Parámetros
 N_ens = 20
 obs_interval_hours = 6
+total_hours = 120
 L = [0, 1, 5]
 n_obs = [1, 2, 4, 5, 8, 10, 20, 40]
 np.random.seed(12345)
@@ -73,8 +74,29 @@ def red_observacional(n_obs_):
 
     return obs_idx, obs_std, H_obs, R, R_inv
 
+# Truth run
+extra_hours = max(L) * obs_interval_hours
+total_truth_hours = total_hours + extra_hours
+
+X_true = np.empty((total_truth_hours + 1, model.M))
+X_true[0] = x_truth_0.copy()
+
+x_true = x_truth_0.copy()
+model.time = t_truth_0
+
+for t in range(1, total_truth_hours + 1):
+    model.Hybrid(x_true, Dt)
+    model.time += Dt
+    X_true[t] = x_true.copy()
+
 
 # Observaciones sintéticas
-for m in n_obs:
-    obs_idx, obds_std, H, R, R_inv = red_observacional(m)
-    
+def observaciones_sinteticas(n_obs_):
+    obs_idx, obs_std, H_obs, R, R_inv = red_observacional(n_obs_)
+    Y_obs = {}
+
+    for t in range(0, total_truth_hours + 1, obs_interval_hours):
+        Y_obs[t] = H_obs(X_true[t]) + np.random.normal(0, obs_std)
+
+    return Y_obs, obs_idx, obs_std, H_obs, R, R_inv
+
