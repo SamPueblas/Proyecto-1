@@ -147,7 +147,7 @@ def asm_method(L, E_base, Y_obs, H_obs, R, R_inv):
                 E_forecast[:, n] = x
 
             t_obs = t_inicio + obs_interval_hours
-            E = method.enkf_cycle(E_forecast, Y_obs[t_obs], H_obs, R)
+            E = method.etkf_cycle(E_forecast, Y_obs[t_obs], H_obs, R)
             X_analysis[ciclo] = np.mean(E, axis=1)
             t_analysis[ciclo] = t_obs
 
@@ -202,6 +202,54 @@ def RMSE(L, n_obs, X_analysis, t_analysis, X_true, G):
 
     return L, n_obs, rmse, rmse_normalizado
 
+# Corridas de la Fig. 8
+G = model.G
+rmse_resultados = np.zeros((len(L), len(n_obs), 6))
+rmse_normalizados = np.zeros((len(L), len(n_obs), 6))
 
+for j, n_obs_ in enumerate(n_obs):
+    Y_obs, _, _, H_obs, R, R_inv = observaciones_sinteticas(n_obs_)
+
+    for i, L_ in enumerate(L):
+        X_analysis, t_analysis = asm_method(
+            L_, E_base, Y_obs, H_obs, R, R_inv
+        )
+
+        _, _, rmse, rmse_normalizado = RMSE(
+            L_, n_obs_, X_analysis, t_analysis, X_true, G
+        )
+
+        rmse_resultados[i, j] = rmse
+        rmse_normalizados[i, j] = rmse_normalizado
+
+
+# Figura equivalente a la Fig. 8
+nombres = ["Viento", "ROC", "NO", "NO2", "O3", "S(N)GN"]
+fig, axes = plt.subplots(3, 2, figsize=(11, 11), sharex=True)
+axes = axes.ravel()
+
+for r in range(6):
+    for i, L_ in enumerate(L):
+        etiqueta = "L=0 (ETKF)" if L_ == 0 else f"L={L_} (IEnKS)"
+        axes[r].plot(
+            n_obs,
+            rmse_normalizados[i, :, r],
+            marker="o",
+            linewidth=1.8,
+            label=etiqueta,
+        )
+
+    axes[r].set_title(nombres[r])
+    axes[r].set_ylabel("RMSE normalizado")
+    axes[r].grid(True, linestyle=":", alpha=0.6)
+    axes[r].legend(fontsize=8)
+
+axes[4].set_xlabel("Número de observaciones químicas")
+axes[5].set_xlabel("Número de observaciones químicas")
+fig.suptitle("RMSE de análisis: efecto del número de observaciones químicas", y=0.995)
+fig.tight_layout()
+fig.savefig("figure8_rmse.png", dpi=200, bbox_inches="tight")
+fig.savefig("figure8_rmse.pdf", bbox_inches="tight")
+plt.show()
 
 
