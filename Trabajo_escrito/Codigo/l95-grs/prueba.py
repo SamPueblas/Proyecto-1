@@ -184,5 +184,24 @@ def asm_method(L, E_base, Y_obs, H_obs, R, R_inv):
     return X_analysis, t_analysis
 
 
-        
+#RMSE
+def RMSE(L, n_obs, X_analysis, t_analysis, X_true, G):
+    sigma_obs = [1.0, 0.1, 0.4, 1.0, 2.0, 0.1]
+
+    rmse = np.zeros(6)
+    rmse_normalizado = np.zeros(6)
+
+    X_true_analysis = X_true[t_analysis]
+
+    for r in range(6):
+        X_a = X_analysis[:, r*G:(r+1)*G]
+        X_t = X_true_analysis[:, r*G:(r+1)*G]
+
+        rmse[r] = np.sqrt(np.mean((X_a - X_t)**2))
+        rmse_normalizado[r] = rmse[r] / sigma_obs[r]
+
+    return L, n_obs, rmse, rmse_normalizado
+
+
+
 
