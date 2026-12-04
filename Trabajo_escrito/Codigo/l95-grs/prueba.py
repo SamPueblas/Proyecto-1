@@ -104,7 +104,7 @@ def observaciones_sinteticas(n_obs_):
 E_base = np.zeros((len(x_truth_0), 20))
 for m in range(len(x_truth_0)):
     x_truth_init = x_truth_0[m]
-    if m < model.G:
+    if m < model.G: #Los parámetros de la desviacion se obtuvieron del artículo
         sigma_init = 1.5
     elif m < 2 * model.G:
         sigma_init = 0.1
@@ -121,6 +121,68 @@ for m in range(len(x_truth_0)):
         perturbacion = np.random.normal(0, sigma_init)
         E_base[m][n] = x_truth_init + perturbacion
 
-print(E_base)
+
+
+def asm_method(L, E_base, Y_obs, H_obs, R, R_inv):
+    E = E_base.copy()
+    S = 1
+    n_ciclos = total_hours // obs_interval_hours
+    X_analysis = np.empty((n_ciclos, model.M))
+    t_analysis = np.empty(n_ciclos, dtype=int)
+
+    if L == 0:
+        for ciclo in range(n_ciclos):
+            t_inicio = ciclo * obs_interval_hours
+            t_actual = t_truth_0 + t_inicio * Dt
+            E_forecast = np.empty_like(E)
+
+            for n in range(N_ens):
+                x = E[:, n].copy()
+                model.time = t_actual
+
+                for _ in range(obs_interval_hours):
+                    model.Hybrid(x, Dt)
+                    model.time += Dt
+
+                E_forecast[:, n] = x
+
+            t_obs = t_inicio + obs_interval_hours
+            E = method.enkf_cycle(E_forecast, Y_obs[t_obs], H_obs, R)
+            X_analysis[ciclo] = np.mean(E, axis=1)
+            t_analysis[ciclo] = t_obs
+
+    if L > 0:
+        for ciclo in range(n_ciclos):
+            t_inicio = ciclo * obs_interval_hours
+
+            def M_step(x, k_prev, k_curr):
+                x_next = x.copy()
+                model.time = t_truth_0 + (t_inicio + k_prev * obs_interval_hours) * Dt
+
+                for _ in range(obs_interval_hours):
+                    model.Hybrid(x_next, Dt)
+                    model.time += Dt
+
+                return x_next
+
+            H_list = []
+            y_list = []
+            R_inv_list = []
+
+            for k in range(1, L + 1):
+                t_obs = t_inicio + k * obs_interval_hours
+                H_list.append(H_obs)
+                y_list.append(Y_obs[t_obs])
+                R_inv_list.append(R_inv)
+
+            E, _, _ = method.ienks_cycle(E, M_step, H_list, y_list, R_inv_list, L, S,)
+
+            t_obs = t_inicio + S * obs_interval_hours
+            X_analysis[ciclo] = np.mean(E, axis=1)
+            t_analysis[ciclo] = t_obs
+
+    return X_analysis, t_analysis
+
+
         
 
