@@ -100,3 +100,27 @@ def observaciones_sinteticas(n_obs_):
 
     return Y_obs, obs_idx, obs_std, H_obs, R, R_inv
 
+#Ensamble inicial
+E_base = np.zeros((len(x_truth_0), 20))
+for m in range(len(x_truth_0)):
+    x_truth_init = x_truth_0[m]
+    if m < model.G:
+        sigma_init = 1.5
+    elif m < 2 * model.G:
+        sigma_init = 0.1
+    elif m < 3 * model.G:
+        sigma_init = 0.4
+    elif m < 4 * model.G:
+        sigma_init = 1.0
+    elif m < 5 * model.G:
+        sigma_init = 2.0
+    else:
+        sigma_init = 0.1
+
+    for n in range(20):
+        perturbacion = np.random.normal(0, sigma_init)
+        E_base[m][n] = x_truth_init + perturbacion
+
+print(E_base)
+        
+
