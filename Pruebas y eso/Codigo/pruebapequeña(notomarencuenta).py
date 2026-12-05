@@ -17,7 +17,7 @@ S = 1
 j_max = 10
 total_hours = 36
 n_spinup = 500
-n_obs_values = [1, 8, 40]
+n_obs_values = [1, 8]
 sigma_obs = np.array([1.0, 0.1, 0.4, 1.0, 2.0, 0.1])
 
 
@@ -138,16 +138,20 @@ for n_obs in n_obs_values:
             y_list.append(Y_obs[t_obs])
             R_inv_list.append(R_inv)
 
-        E, _, j = method.ienks_cycle(
+        E, _, _ = method.ienks_n_cycle(
             E,
             M_step,
             H_list,
             y_list,
             R_inv_list,
-            L,
+            L_,
             S,
-            j_max=j_max,
+            eps=1e-4,
+            tol=1e-3,
+            j_max=20,
+            tau=1e-3,
         )
+
 
         E[G:] = np.maximum(0, E[G:])
         t_analysis = t_inicio + S * obs_interval_hours
