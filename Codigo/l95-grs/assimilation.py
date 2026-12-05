@@ -170,7 +170,7 @@ def ienks_n_cycle(
                 E_next[:, n] = M_step(E_curr[:, n], k - 1, k)
             E_curr = E_next
 
-            if k >= (L - S + 1) and y_list[k - 1] is not None:
+            if y_list[k - 1] is not None:
                 H_k = H_list[k - 1]
                 y_k = y_list[k - 1].reshape(-1, 1)
                 R_k_inv = R_inv_list[k - 1]

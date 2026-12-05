@@ -15,8 +15,8 @@ N_ens = 20
 obs_interval_hours = 6
 total_hours = 120
 burn_in_hours = 24
-L = [0, 1, 5]
-n_obs = [1, 2, 4, 5, 8, 10, 20, 40]
+L = [5]
+n_obs = [8]
 np.random.seed(12345)
 model.adaptive_option = True
 
@@ -194,7 +194,7 @@ def asm_method(L_, E_base_, Y_obs, H_obs, R, R_inv):
                 y_list.append(Y_obs[t_obs])
                 R_inv_list.append(R_inv)
 
-            E, _, _ = method.ienks_cycle(
+            E, _, j = method.ienks_n_cycle(
                 E,
                 M_step,
                 H_list,
@@ -202,6 +202,10 @@ def asm_method(L_, E_base_, Y_obs, H_obs, R, R_inv):
                 R_inv_list,
                 L_,
                 S,
+                eps=1e-4,
+                tol=1e-3,
+                j_max=30,
+                tau=1e-3,
             )
 
             E[model.G:] = np.maximum(0, E[model.G:])
