@@ -622,6 +622,12 @@ La gráfica nos arroja resultados similares a los del artículo, usando una semi
 \end{figure}
 
 
+\subsection{Por confirmar título}
+El caso $L=5$ de nuestra implementación presenta picos de RMSE y, en algunos ciclos, llega al máximo de 10 iteraciones Gauss-Newton, por lo que no reproduce el comportamiento estable de la Fig. 8. El artículo usa $N=20$, observaciones cada 6 h y el IEnKS de tamaño finito, IEnKS-N, que incorpora un tratamiento de los errores de muestreo equivalente a una inflación óptima; además, calcula estadísticas sobre corridas de aproximadamente $10^5\Delta t$ y descarta un burn-in de $5\times10^3\Delta t$. Nosotros usamos una implementación simplificada de IEnKS con $\lambda=1.0$, una sola semilla, 120 h de simulación, 20 ciclos de asimilación y burn-in de 24 h, por lo que los resultados de $L=5$ deben considerarse exploratorios y no una reproducción cuantitativa del artículo.
+
+
+
+
 
 \section{Resultados}
 

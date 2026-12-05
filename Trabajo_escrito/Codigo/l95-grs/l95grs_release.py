@@ -329,7 +329,8 @@ def Chemistry(Z, dt_current, dt_target, dt_part):
         cdt_max = 0.
 
         ## Compute the condition for the apdative time step
-        cdt = max(abs((z1+z2)/_Z))/2
+        denominador = np.maximum(np.abs(_Z), 1e-12)
+        cdt = np.max(np.abs((z1 + z2) / denominador)) / 2
         if cdt>cdt_max: 
             cdt_max = cdt
         cdt_max *= dt_current

@@ -4,6 +4,7 @@ from scipy.linalg import sqrtm
 import random
 import math
 import assimilation as method
+import matplotlib as plt
 
 
 # Parámetros
