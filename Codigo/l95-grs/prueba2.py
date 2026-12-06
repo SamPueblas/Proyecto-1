@@ -15,8 +15,8 @@ N_ens = 20
 obs_interval_hours = 6
 total_hours = 120
 burn_in_hours = 24
-L = [5]
-n_obs = [8]
+L = [0, 1, 5]
+n_obs = [1, 2, 4, 5, 8, 10, 20, 40]
 np.random.seed(12345)
 model.adaptive_option = True
 
