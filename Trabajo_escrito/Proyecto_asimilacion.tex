@@ -605,13 +605,14 @@ Estudiar el comportamiento del modelo de Lorenz-95 acoplado con un mecanismo de 
 
 \section{Métodos}
 
+En este proyecto usaremos el lenguaje de programación python para poder reproducir los algoritmos y modelos de asimilación de datos. El modelo $Lorenz95-GRS$ fue descargado de la página web del CEREA (Centre d'Enseignement et de Recherche en Environnement Atmosphérique, Centro de Enseñanza e Investigación en Medio Ambiente Atmosférico), siendo los autores del modelo Jean-Matthieu Haussaire y Marc Bocquet. 
+
 \subsection{Implementación y caso de prueba}
 
-Primero con el código proporcionado por el artículo \textit{A low-order coupled chemistry meteorology model for testing online and offline data assimilation schemes: {L95-GRS}}, importamos el modelo L95-GRS y hacemos un nature run.
+Primero con el código proporcionado por el artículo \textit{A low-order coupled chemistry meteorology model for testing online and offline data assimilation schemes: {L95-GRS}}, importamos el modelo L95-GRS y tambíen el código $l95grs\_release.py$ para el nature run del modelo.
 
-La gráfica del nature run no puede ser igual a la del artículo pues no se dice que semilla para la aleatoriedad se está usando. Los parámetros que usan en el artículo se  resume en la siguiente tabla: 
-
-La gráfica nos arroja resultados similares a los del artículo, usando una semilla de $np.random.seed(31416)$, que nos dice del funcionamiento correcto del modelo.
+La gráfica del nature run no puede ser igual a la del artículo pues no se dice que semilla para la aleatoriedad se está usando.
+La gráfica nos arroja resultados similares a los del artículo, usando una semilla de $np.random.seed(31416)$, que nos habla del funcionamiento correcto del modelo.
 %Usar de que el paquete para código
 
 \begin{figure}
@@ -621,10 +622,34 @@ La gráfica nos arroja resultados similares a los del artículo, usando una semi
     \label{fig:placeholder}
 \end{figure}
 
+Para este trabajo implementamos el algoritmo usando el pseudocódigo dado en el artículo, este  especifica una variante del IEnKS, denominada IEnKS de asimilación de datos única (SDA-IEnKS) donde la  minimización de la función de coste no lineal se basa en un esquema de Gauss–Newton (Bocquet y Sakov, 2014). Además de esta función también se implementaron las funciones IEnKS-N, ETKF y una función auxiliar para propagar el modelo dinámico. 
+
+Se hace una corrida para demostrar que sirven las funciones, dando un acercamiento a la figura 8 del artículo.....
+
+
+
+
+
+
+
+
+
+
+
+
 
 \subsection{Por confirmar título}
 El caso $L=5$ de nuestra implementación presenta picos de RMSE y, en algunos ciclos, llega al máximo de 10 iteraciones Gauss-Newton, por lo que no reproduce el comportamiento estable de la Fig. 8. El artículo usa $N=20$, observaciones cada 6 h y el IEnKS de tamaño finito, IEnKS-N, que incorpora un tratamiento de los errores de muestreo equivalente a una inflación óptima; además, calcula estadísticas sobre corridas de aproximadamente $10^5\Delta t$ y descarta un burn-in de $5\times10^3\Delta t$. Nosotros usamos una implementación simplificada de IEnKS con $\lambda=1.0$, una sola semilla, 120 h de simulación, 20 ciclos de asimilación y burn-in de 24 h, por lo que los resultados de $L=5$ deben considerarse exploratorios y no una reproducción cuantitativa del artículo.
 
+\begin{figure}
+    \centering
+    \includegraphics[width=0.9\linewidth]{Figures/figure8_rmse.pdf}
+    \caption{Análisis del RMSE del sistema L95-GRS, para el método IEnKS con tres longitudes de ventana de asimilación de datos (DAW)}
+    \label{fig:placeholder}
+\end{figure}
+
+
+%Siento que está parte va en discusión, porque estamos dando razones de porque no salio, acá solo tenemos que decir como lo hicimos.
 El comportamiento inestable observado para la ventana larga $L=5$ no implica necesariamente que el modelo L95-GRS o el algoritmo de asimilación estén implementados de manera incorrecta. El artículo de Haussaire y Bocquet reconoce que, al utilizar un ensamble finito de tamaño $N=20$, las covarianzas estimadas presentan errores de muestreo. Para tratar este problema, los autores utilizan el esquema de tamaño finito IEnKS-N, el cual incorpora un tratamiento equivalente a una inflación óptima asociada a los errores de muestreo, sin requerir el ajuste manual de un factor de inflación. En contraste, la implementación utilizada en este trabajo corresponde a una versión simplificada del IEnKS, con una inflación multiplicativa prescrita mediante el parámetro $\lambda$. Además, los resultados del artículo se obtienen mediante corridas mucho más largas y promedios estadísticos después de un periodo de \textit{burn-in}, mientras que los experimentos realizados aquí usan una sola semilla, un número reducido de ciclos de asimilación y una ventana temporal limitada. Por ello, los picos de RMSE y la degradación observada para $L=5$ pueden estar asociados a errores de muestreo, a la no linealidad de la química, a la duración corta del experimento, a la aproximación numérica del IEnKS o a una combinación de estos factores. En consecuencia, se propone utilizar ventanas más cortas, como $L=1$ o $L=3$, y explorar valores moderados de inflación, por ejemplo $\lambda=1.02$ o $\lambda=1.04$, antes de emplear una ventana de 30~h. Esta decisión no reproduce exactamente el esquema IEnKS-N del artículo, pero permite realizar un experimento estable y consistente con los objetivos del proyecto, manteniendo explícita esta limitación en la discusión de resultados \cite{Haussaire2016}.
 
 
