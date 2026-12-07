@@ -25,6 +25,7 @@
 
 \section{Introducción}
 % En la última parte de la introducción hay que decir como viene organizado el reporte
+La necesidad de métodos más complejos para la asimilación de datos es cada vez más necesaria para poder predecir de mejor manera fenómenos atmosféricos. En el proyecto buscamos estudiar técnicas avanzadas de asimilación de datos así como técnicas numéricas y manejo de datos de monitoreo del aire. Con este experimento pretendemos analizar la incorporación de observaciones sintéticas al modelo Lorenz-95 acoplado con un sistema fotoquímico; el modelo GRS, por parámetros que se adecuen más a la CDMX. Ver si el modelo es favorable para el lugar que habitamos, pues este modelo sirve para probar esquemas complejos de asimilación. El proyecto consta de siete secciones; en la primera hablamos de los antecedentes del modelo y de las herramientas de asimilación; en el segundo apartado sentamos la base teórica para nuestras simulaciones así como el problema de la contaminación en México; en la tercera sección planteamos los objetivos del reporte; en la cuarta sección implementamos el método para poder cumplir los objetivos planteados; después de esta sección discutimos los resultados y dificultades de los experimentos de asimilación.
 
 \section{Antecedentes}
 
@@ -707,7 +708,7 @@ En el presente proyecto se aplicarán a la Ciudad de México los métodos de asi
     \item Vientos débiles
 \end{itemize}
 
-Condiciones que favorecen la formación y acumulación de ozono (\cite{sedema2023temporadaozono}). Por ende, se contemplaron las 4 semanas consecutivas con mayor índice de radiación solar para determinar los parámetros de aplicación, basándonos en las mediciones del SEDEMA de este año. Para ello, primero se identificaron los registros de radiación UVA y UVB de todas las estaciones de monitoreo disponibles. En lugar de tomar únicamente los datos de una estación particular, se calculó un promedio general que permitiera representar las condiciones de radiación en el conjunto de la Ciudad de México. Para cada registro temporal, el promedio entre las estaciones se obtuvo mediante:
+Condiciones que favorecen la formación y acumulación de ozono (\cite{sedema2023temporadaozono}). Por ende, se contemplaron las 4 semanas consecutivas con mayor índice de radiación solar como periodo de análisis, basándonos en las mediciones del SEDEMA de este año. Para ello, primero se identificaron los registros de radiación UVA y UVB de todas las estaciones de monitoreo disponibles. En lugar de tomar únicamente los datos de una estación particular, se calculó un promedio general que permitiera representar las condiciones de radiación en el conjunto de la Ciudad de México. Para cada registro temporal, el promedio entre las estaciones se obtuvo mediante:
 
 $$
 \overline{X}(t)=\frac{1}{N_t}\sum_{i=1}^{N_t}X_i(t)
