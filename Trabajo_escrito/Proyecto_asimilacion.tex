@@ -13,7 +13,7 @@
 \newtheorem{corollary}{Corollary}[theorem]
 \newtheorem{lemma}[theorem]{Lemma}
 
-\title{Proyecto Asimilación (pending)}
+\title{Métodos de asimilación de datos aplicados al modelo L95-GRS con parámetros adecuados a la CDMX}
 \author{Samantha Florencia Pueblas Sánchez \\ Isaac Garrido Islas}
 \date{October 2026}
 
@@ -28,17 +28,14 @@
 
 \section{Antecedentes}
 
+Las condiciones atmosféricas son caóticas, entonces la pregunta es hasta qué punto la atmósfera es realmente predecible. Tenemos dos fuertes limitantes para responder está pregunta; primero, las observaciones del estado del clima son imperfectas; segundo, no somos capaces de formular las leyes reales que rigen el tiempo meteorológico, y cualquier modelo de las mismas es, inevitablemente, una aproximación (\cite{van2018dynamics}).
 
 
-Las condiciones atmosferícas son caóticas, entonces la nueva pregunta es hasta qué punto la atmósfera es realmente predecible. Tenemos dos fuertes limitantes para responder está pregunta; primero, las observaciones del estado del clima son imperfectas; segundo, no somos capaces de formular las leyes reales que rigen el tiempo meteorológico, y cualquier modelo de las mismas es, inevitablemente, una aproximación. \cite{van2018dynamics}
-
-
-
-En 1963 Edward Lorenz  comprendió que necesitaba el caos para entender la irregularidad de la atmósfera (Lorenz, 1993). Es el mérito de Lorenz que una nueva área exista, la teoría del caos. Esté descubrimiento ayudo a explicar uno de los problemas más importantes de la época, el comportamiento caótico del clima. En particular Lorenz mismo escribió que la atmósfera es un sistema caótico basandose en sus estudios de modelos matemáticos. Lo que llevo a la construcción del modelo Lorenz-63, un modelo tridimensional basado en las 7 ecuaciones de Saltzman. Lorentz descubrió que usando este modelo con dos condiciones iniciales diferentes resulta en dos estados completamente distintos. \cite{van2018dynamics}
+En 1963 Edward Lorenz  comprendió que necesitaba el caos para entender la irregularidad de la atmósfera (Lorenz, 1993). Es el mérito de Lorenz que una nueva área exista, la teoría del caos. Esté descubrimiento ayudo a explicar uno de los problemas más importantes de la época, el comportamiento caótico del clima. En particular Lorenz mismo escribió que la atmósfera es un sistema caótico basándose en sus estudios de modelos matemáticos. Lo que llevo a la construcción del modelo Lorenz-63, un modelo tridimensional basado en las 7 ecuaciones de Saltzman. Lorenz descubrió que usando este modelo con dos condiciones iniciales diferentes resulta en dos estados completamente distintos. \cite{van2018dynamics}
 
 
 
-La predictibilidad de un sistema puede determinarse mediante la tasa a la que un error en el sistema suele crecer o disminuir a medida que aumenta el tiempo (Lorenz, 2006a). El modelo unidimensional Lorenz-95 (L95) simula los vientos a lo largo de un círculo en latitudes medias. Dispone de 40 variables que representan la magnitud y la dirección del viento en 40 ubicaciones. El modelo Lorenz-96 se diseño con esto en mente, para investigar el crecimiento del error y como esto afecta a la predicción de la atmósfera, no debe considerarse como un modelo que representa la atmósfera, sino más bien como un modelo conceptual. La simplicidad de este modelo permite profundizar en la comprensión de problemas que resultan difíciles y para después poder solucionar problemas más difíciles.\cite{van2018dynamics}.
+La predictibilidad de un sistema puede determinarse mediante la tasa a la que un error en el sistema suele crecer o disminuir a medida que aumenta el tiempo (Lorenz, 2006a). El modelo unidimensional Lorenz-95 (L95) simula los vientos a lo largo de un círculo en latitudes medias. Dispone de 40 variables que representan la magnitud y la dirección del viento en 40 ubicaciones. El modelo Lorenz-96 se diseño con esto en mente, para investigar el crecimiento del error y como esto afecta a la predicción de la atmósfera, no debe considerarse como un modelo que representa la atmósfera, sino más bien como un modelo conceptual. La simplicidad de este modelo permite profundizar en la comprensión de problemas que resultan difíciles, y poder probar nuevos métodos de asimilación de datos y mejorar las predicciones meteorológicas (\cite{van2018dynamics}).
 
 %Antecedentes de Asimilación , párrafo de transición 
 En 1904, V. Bjerknes describió por primera vez la predicción meteorológica como un problema de valores iniciales (\cite{Ghil2022DataAssimilation}) 
@@ -46,14 +43,15 @@ Cuando J. von Neumann y sus colaboradores comenzaron a utilizar computadoras par
 
 La asimilación evoluciono desde las correcciones sucesivas y la interpolación polinómica de sus inicios, pasando por el desarrollo de métodos de estimación secuencial (como el filtro de Kalman) y métodos basados en la teoría de control (enfoques variacionales), hasta llegar a los métodos actuales que incorporan el aprendizaje automático (\cite{Ghil2022DataAssimilation}).
 
-La asimilación de datos (DA) se aplica en todas las áreas de las ciencias del clima y en muchos otros campos. En este trabajo nos vamos a enfocar en modelos "sencillos" para probar métodos de asimilación de datos. En especial el presentado por Boquet y Sakov en su artículo \textit{A low-order coupled chemistry meteorology model for testing online and offline data assimilation schemes: {L95-GRS}}
+La asimilación de datos (DA) se aplica en todas las áreas de las ciencias del clima y en muchos otros campos. En este trabajo nos vamos a enfocar en modelos caóticos que simulan la atmósfera. En especial el presentado por J.-M. Haussaire y M. Bocquet en su artículo \textit{A low-order coupled chemistry meteorology model for testing online and offline data assimilation schemes: {L95-GRS}}
+
+El artículo presentado por Haussaire y Bocquet presentan el modelo químico y meteorológico, llamados $L95-GRS$, el cual combina el sistema caótico de Lorenz-95 con un modelo de química reducida para simular el transporte de contaminantes atmosféricos. Esta herramienta está diseñada para comparar esquemas avanzados de asimilación de datos. Como los son el IEnKS, IEnKS-N y ETKF. En el artículo de Haussaire se usan parámetros basados en la calidad del aire, posición y estación del año de Francia. En este trabajo queremos ver si hay posibilidad de usar estos esquemas avanzados de asimilación para la Ciudad de México y las implicaciones que tendrían estos cambios al esquema de asimilación.
+
+
+%Para dejar en claro la contribución
 %Poner un ejemplo, el de como llegar a la luna, del filtro de Kalman.
 
 %Históricamente de Teoría de Control
-
-El artículo presentado por Boquet y Sakov muestran el modelo químico y meteorológico, llamados $L95-GRS$, el cual combina el sistema caótico de Lorenz-95 con un modelo de química reducida para simular el transporte de contaminantes atmosféricos. Esta herramienta está diseñada para comparar esquemas avanzados de asimilación de datos. 
-
-%Para dejar en claro la contribución
 
 %section{Justificación}
 
@@ -64,13 +62,13 @@ El artículo presentado por Boquet y Sakov muestran el modelo químico y meteoro
 
 \subsubsection{Definición y fundamentos}
 \begin{definicion}
-    La asimilación de datos se define como un conjunto de técnicas estadísticas que ayudan a mejorar el conocimiento del pasado, presente y futuro de los estados del sistema, unido con datos experimentales y el análisis Teórico del sistema.
-\end{definicion} \cite{asch2016data}
+    La asimilación de datos se define como un conjunto de técnicas estadísticas que ayudan a mejorar el conocimiento del pasado, presente y futuro de los estados del sistema, unido con datos experimentales y el análisis Teórico del sistema (\cite{asch2016data}).
+\end{definicion} 
 
 Partiendo de esto, podemos cuestionar la necesidad de combinar ambos elementos, pues en una primera instancia resulta natural que trabajar sólo con las observaciones o exclusivamente con el modelo puede resultar óptimo (\cite{asch2016data}). El problema es que generalmente no contamos con suficientes observaciones y, si bien es cierto que podemos extrapolarlas y promediarlas a largo plazo, las observaciones siguen sujetas a la precisión de los instrumentos de medición, la cual es limitada. Además, no podemos medir en todos los puntos del espacio, pues existen límites presupuestales y de infraestructura. 
 
-Por otro lado, si quisiéramos trabajar únicamente con el modelo, esto también conllevaría limitaciones, como que las condiciones iniciales pueden ser imprecisas, los parámetros pueden no representar perfectamente la realidad y el propio modelo puede omitir fenómenos físicos. Incluso si el modelo contemplara todo lo anterior, esto se traduciría en cálculos computacionales desmedidos, además de que las propias aproximaciones numéricas utilizadas ya comprenden sus propios márgenes de error.
-%Usar más sinónimos 
+Por otro lado, si queremos trabajar únicamente con el sistema dinámico también conllevaría limitaciones, como que las condiciones iniciales pueden ser imprecisas, los parámetros pueden no representar perfectamente la realidad y el propio modelo puede omitir fenómenos físicos. Incluso si el sistema contemplara todo lo anterior, esto se traduciría en cálculos computacionales desmedidos, además de que las propias aproximaciones numéricas utilizadas ya comprenden sus propios márgenes de error.
+
 
 Así, al contemplar ambas fuentes de información, complementarlas mutuamente y considerar las incertidumbres de ambas, la asimilación de datos permite hacer predicciones más precisas, pues el modelo permite describir el fenómeno y con las observaciones podemos corregir el comportamiento del modelo.
 
@@ -95,7 +93,7 @@ Para representar el sistema físico definimos $\mathbf{x}$ como el vector de est
 
 $$ \mathbf{x} = \begin{pmatrix} x_1 \\ \vdots \\ x_n \end{pmatrix} \in \mathbb{R}^n$$
 
-El resultado de esta estimación se denota $x^a$. El vector que representa la estimación anterior pensada para usarse en el análisis subsecuente se denota $x^b$. %Mejorar este párrafo, en el siguiente ciclo de asimilación, donde n es la cantidad de variables 
+El resultado de esta estimación se denota $x^a$. En el siguiente ciclo de asimilación, se le llama a este vector $x^b$, donde b representa el background o información del ciclo anterior.
 
 Ahora bien, en una primera instancia podemos considerar un modelo discreto que describa cómo evoluciona nuestro sistema del tiempo $t_k$ al tiempo $t_{k+1}$ de la siguiente forma:
 
@@ -542,11 +540,43 @@ para $m = 1, \dots, M$. El dominio es periódico (de tipo circular; es decir, $x
 
 En el modelo L95-GRS, las variables de viento provenientes del L95 transportan las especies químicas del GRS, dando lugar a un modelo acoplado. Este acoplamiento tiene como objetivo crear un modelo simplificado, de bajo orden, capaz de reproducir la variabilidad característica de la química del ozono a una escala que abarca desde lo regional hasta lo transcontinental (\cite{Haussaire2016})
 
- 
+L95-GRS se integró con RK4, pero como dijimos antes, el modelo L95-GRS es rígido, necesita un integrador implícito, en este caso se usa el integrador semi-implícito Rosenbrock de segundo orden, este modelo al ser semi-implícito se convierte en el paso de mayor consumo de tiempo computacional (\cite{Haussaire2016}).
+
 Las reacciones químicas causan un gran problema para la integración numérica pues estás tienen magnitudes muy diferentes y los problemas empiezan a surgir cuando la magnitud de la derivada aumenta, pero la solución no lo hace. En esta situación, el error puede llegar a ser tan grande que termina deteriorando la solución. Los problemas de valor inicial en los que es probable que esto ocurra se denominan ecuaciones rígidas. \cite{burden2011numerical}
 
+Las ecuaciones químicas del Modelo contempla siete reacciones principales entre especies químicas reactivas:
 
-El modelo L95-GRS se integró con RK4, pero como dijimos antes el modelo L95-GRS es rígido, necesita un integrador implícito, en este caso se usa el integrador semi-implícito Rosenbrock de segundo orden, este modelo al ser semi-implícito se convierte en el paso de mayor consumo de tiempo computacional (\cite{Haussaire2016}).
+Producción de radicales por foto-oxidación de COV:
+$$\text{ROC} + h\nu \xrightarrow{O_2, \, k_1} \text{RP} + \text{ROC} \quad \text{}$$
+
+Oxidación de $\text{NO}$ a $\text{NO}_2$:
+$$\text{RP} + \text{NO} \xrightarrow{k_2} \text{NO}_2 \quad \text{}$$
+
+Fotólisis del $\text{NO}_2$ y producción de ozono:
+
+$$\text{NO}_2 + h\nu \xrightarrow{k_3} \text{NO} + \text{O}_3 \quad \text{}$$
+
+Titulación / Reacción inversa entre $\text{NO}$ y $\text{O}_3$:
+
+$$\text{NO} + \text{O}_3 \xrightarrow{O_2, \, k_4} \text{NO}_2 \quad \text{}$$
+
+Autodestrucción de radicales:
+$$\text{RP} + \text{RP} \xrightarrow{k_5} \text{RP} \quad \text{}$$
+
+Formación de productos estables de nitrógeno:
+
+En el artículo se agrupan los productos gaseosos ($\text{SGN}$) y no gaseosos ($\text{SNGN}$) en una única especie combinada $\text{S(N)GN}$4:
+$$\text{RP} + \text{NO}_2 \xrightarrow{k = 2\cdot k_6} \text{S(N)GN} \quad \text{}$$
+
+Especies consideradas:
+$\text{ROC}$: 
+Compuestos orgánicos reactivos (Reactive Organic Compounds).
+$\text{RP}$: Pozo de radicales (Radical Pool).
+$\text{NO}$, $\text{NO}_2$, $\text{O}_3$: Óxido nítrico, dióxido de nitrógeno y ozono.
+$\text{S(N)GN}$: Productos estables de nitrógeno.
+
+Las concentraciones evolucionan según la ecuación diferencial acoplada de advección meteorológica, reacción química, emisiones ($E$) y depósito/lavado ($\lambda$)5: $$\frac{d[C_i]_{m+1/2}}{dt} = \psi_{m}^{i} - \psi_{m+1}^{i} + R_i([C_j]) - \lambda_i [C_i]_{m+1/2} + E_{m+1/2}^{i} \quad \text{}$$
+
 
 
 \subsection{Problema de contaminación atmosférica en México}
@@ -587,7 +617,9 @@ En este contexto, la asimilación de datos permite combinar la información obte
 
 A partir de lo anterior, el presente proyecto busca estudiar el efecto de incorporar observaciones en el desempeño del modelo L95-GRS, desarrollado por Haussaire y Bocquet (2016), el cual acopla la dinámica de Lorenz-95 con un mecanismo simplificado de química atmosférica. Mediante este experimento se pretende analizar cómo la incorporación de información observacional modifica la estimación del estado del modelo y en qué medida contribuye a mejorar su representación de la evolución atmosférica. Así, el ejercicio permite estudiar, desde una perspectiva computacional, la utilidad de la asimilación de datos en el análisis de sistemas atmosféricos.
 
-\subsubsection{Falta un glosario de componentes y eso}
+
+
+
 
 
 \section{Objetivos}
@@ -607,13 +639,16 @@ Estudiar el comportamiento del modelo de Lorenz-95 acoplado con un mecanismo de 
 
 \section{Métodos}
 
+En este proyecto usaremos el lenguaje de programación python para poder reproducir los algoritmos y modelos de asimilación de datos. El modelo $Lorenz95-GRS$ fue descargado de la página web del CEREA (Centre d'Enseignement et de Recherche en Environnement Atmosphérique, Centro de Enseñanza e Investigación en Medio Ambiente Atmosférico), siendo los autores del modelo Jean-Matthieu Haussaire y Marc Bocquet.
+
+
+
 \subsection{Implementación y caso de prueba}
 
-Primero con el código proporcionado por el artículo \textit{A low-order coupled chemistry meteorology model for testing online and offline data assimilation schemes: {L95-GRS}}, importamos el modelo L95-GRS y hacemos un nature run.
+Primero con el código proporcionado por el artículo \textit{A low-order coupled chemistry meteorology model for testing online and offline data assimilation schemes: {L95-GRS}}, importamos el modelo L95-GRS y tambíen el código l95grs\_release.py para el nature run del modelo.
 
-La gráfica del nature run no puede ser igual a la del artículo pues no se dice que semilla para la aleatoriedad se está usando. Los parámetros que usan en el artículo se  resume en la siguiente tabla: 
-
-La gráfica nos arroja resultados similares a los del artículo, usando una semilla de $np.random.seed(31416)$, que nos dice del funcionamiento correcto del modelo.
+La gráfica del nature run no puede ser igual a la del artículo pues no se dice que semilla para la aleatoriedad se está usando.
+La gráfica nos arroja resultados similares a los del artículo, usando una semilla de np.random.seed(31416), que nos habla del funcionamiento correcto del modelo.
 %Usar de que el paquete para código
 
 \begin{figure}
@@ -623,10 +658,44 @@ La gráfica nos arroja resultados similares a los del artículo, usando una semi
     \label{fig:placeholder}
 \end{figure}
 
+Para este trabajo implementamos el algoritmo usando el pseudocódigo dado en el artículo, este  especifica una variante del IEnKS, donde la  minimización de la función de coste no lineal se basa en un esquema de Gauss–Newton (Bocquet y Sakov, 2014). Además de esta función también se implementaron las funciones IEnKS-N, ETKF y una función auxiliar para propagar el modelo dinámico. 
+
+Se hace una corrida para demostrar que sirven las funciones, hacemos una comparación del método con diferentes ventanas de asimilación para obtener una figura similar a la 8 del artículo. 
+
+Para los parámetros del modelo, se utiliza como marco de referencia Francia para calibrar la tasa de emisión $\text{NO}_x$, los autores tomaron un volumen típico ($700\text{ km} \times 700\text{ km} \times 3\text{ km}$) con 60 millones de habitantes y una emisión de $3\text{ kg año}^{-1}\text{ habitante}^{-1}$ de $\text{NO}$. 
+
+Para las tasas de emisión ($\lambda = 0.02\text{ día}^{-1}$, $E_{\text{ROC}} = 0.0235\text{ ppbC día}^{-1}$ y $E_{\text{NO}_x} = 0.27\text{ ppb día}^{-1}$ (90\% $\text{NO}$, es decir $0.243$, y 10\% $\text{NO}_2$, es decir $0.027$). Para estimarlos, el ensamble se inicializa alrededor del valor real con un ruido gaussiano de $10\%$ de desviación estándar.
+
+Además de los parámetros del algoritmo, el modelo cuenta con parámetros físicos fijos, el paso de tiempo ($\Delta t$) para Lorenz-95 es $\Delta t = 0.05$, que representa un intervalo de 6 horas en la atmósfera.Forzamiento meteorológico ($F$), su valor es $F = 8$, lo que genera un régimen caótico con 13 exponentes de Lyapunov positivos. 
+
+Por su parte, la emisión de $\text{ROC}$ y la tasa de lavado ($\lambda$) se ajustaron empíricamente para mantener concentraciones realistas de $\text{O}_3$ y $\text{NO}_x$. Las constantes cinéticas $k_1, k_2, k_4, k_5, k_6, k_7$ se tomaron de Venkatram et al. (1994) y se evaluaron a una temperatura constante de $T = 300\text{ K}$. La constante de fotólisis $k_3$  como depende de la radiación solar (y $k_1$ también depende de ella), se calculó con el modelo Fast-JX (Voulgarakis et al., 2009) usando los valores horarios del 21 de marzo en el Ecuador.
+
+
+
+
+
+
+
+
+
+
+
+
 
 \subsection{Por confirmar título}
 El caso $L=5$ de nuestra implementación presenta picos de RMSE y, en algunos ciclos, llega al máximo de 10 iteraciones Gauss-Newton, por lo que no reproduce el comportamiento estable de la Fig. 8. El artículo usa $N=20$, observaciones cada 6 h y el IEnKS de tamaño finito, IEnKS-N, que incorpora un tratamiento de los errores de muestreo equivalente a una inflación óptima; además, calcula estadísticas sobre corridas de aproximadamente $10^5\Delta t$ y descarta un burn-in de $5\times10^3\Delta t$. Nosotros usamos una implementación simplificada de IEnKS con $\lambda=1.0$, una sola semilla, 120 h de simulación, 20 ciclos de asimilación y burn-in de 24 h, por lo que los resultados de $L=5$ deben considerarse exploratorios y no una reproducción cuantitativa del artículo.
 
+\begin{figure}
+    \centering
+    \includegraphics[width=0.9\linewidth]{Figures/figure8_rmse.pdf}
+    \caption{Análisis del RMSE del sistema L95-GRS, para el método IEnKS con tres longitudes de ventana de asimilación de datos (DAW)}
+    \label{fig:placeholder}
+\end{figure}
+
+
+
+
+%Siento que está parte va en discusión, porque estamos dando razones de porque no salio, acá solo tenemos que decir como lo hicimos.
 El comportamiento inestable observado para la ventana larga $L=5$ no implica necesariamente que el modelo L95-GRS o el algoritmo de asimilación estén implementados de manera incorrecta. El artículo de Haussaire y Bocquet reconoce que, al utilizar un ensamble finito de tamaño $N=20$, las covarianzas estimadas presentan errores de muestreo. Para tratar este problema, los autores utilizan el esquema de tamaño finito IEnKS-N, el cual incorpora un tratamiento equivalente a una inflación óptima asociada a los errores de muestreo, sin requerir el ajuste manual de un factor de inflación. En contraste, la implementación utilizada en este trabajo corresponde a una versión simplificada del IEnKS, con una inflación multiplicativa prescrita mediante el parámetro $\lambda$. Además, los resultados del artículo se obtienen mediante corridas mucho más largas y promedios estadísticos después de un periodo de \textit{burn-in}, mientras que los experimentos realizados aquí usan una sola semilla, un número reducido de ciclos de asimilación y una ventana temporal limitada. Por ello, los picos de RMSE y la degradación observada para $L=5$ pueden estar asociados a errores de muestreo, a la no linealidad de la química, a la duración corta del experimento, a la aproximación numérica del IEnKS o a una combinación de estos factores. En consecuencia, se propone utilizar ventanas más cortas, como $L=1$ o $L=3$, y explorar valores moderados de inflación, por ejemplo $\lambda=1.02$ o $\lambda=1.04$, antes de emplear una ventana de 30~h. Esta decisión no reproduce exactamente el esquema IEnKS-N del artículo, pero permite realizar un experimento estable y consistente con los objetivos del proyecto, manteniendo explícita esta limitación en la discusión de resultados \cite{Haussaire2016}.
 
 

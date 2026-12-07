@@ -15,7 +15,7 @@ L = [0, 1, 5]
 n_obs = [1, 2, 4, 5, 8, 10, 20, 40]
 np.random.seed(12345)
 
-# Spin-up para que el estaod inicial se vuelva una trayectoria útil
+# Spin-up para que el estado inicial se vuelva una trayectoria útil
 x_true_init = model.NewState()
 model.time = 0
 Dt = model.dt
