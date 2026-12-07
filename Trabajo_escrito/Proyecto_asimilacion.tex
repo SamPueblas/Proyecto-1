@@ -888,6 +888,87 @@ E_{\mathrm{ROC,L95}}
 4294.88\ \mathrm{ppbC/L95}
 \]
 
+\subsection{Adaptación de parámetros al modelo}
+%Introducción idk
+Con ello, es importante destacar que el código dado por \cite{Haussaire2016}, trabaja con una relación explicita entre las emisiones de NO y $\text{NO}_2$ para la representación total de $\text{NO}_x$. Ahora bien, en el inventario del SEDEMA utilizado en este proyecto se midieron únicamente las emisiones de $\text{NO}_x$, sin hacer distinción entre cuántas de estas emisiones corresponden a las de NO y cuántas a las de $\text{NO}_2$, por lo que en la implementación del modelo se mantuvo la relación que usaron los autores originalmente, siendo del $90\%$ para NO y del $10\%$ para $\text{NO}_2$.
+
+Asimismo, el parámetro $k_3(t)$ representa la tasa de fotólisis del dióxido de nitrógeno ($\mathrm{NO}_2$) en la implementación original. En el mecanismo químico del modelo, este parámetro controla la reacción mediante la cual el $\mathrm{NO}_2$ absorbe radiación y se disocia en monóxido de nitrógeno ($\mathrm{NO}$) y oxígeno atómico:
+
+$$
+\mathrm{NO}_2 + h\nu \longrightarrow \mathrm{NO} + \mathrm{O}
+$$
+
+Por lo tanto, $k_3(t)$ depende de la disponibilidad de radiación solar y presenta una variación a lo largo del día. En la implementación original del modelo, este comportamiento se representa mediante un perfil horario de 24 valores, correspondiente a un ciclo diario de fotólisis.
+
+Para adaptar este comportamiento a las condiciones de la Ciudad de México, utilizamos los registros horarios de radiación UVA y UVB proporcionados por las estaciones de la REDMET, correspondientes al periodo comprendido entre el 13 de abril y el 10 de mayo de 2026. Primero, se calculó el promedio horario de ambas componentes de radiación considerando las estaciones con registros válidos. De esta manera, se obtuvo un perfil promedio de radiación para cada hora del día.
+
+Posteriormente, normalizamos por separado los perfiles de UVA y UVB respecto a sus respectivos valores máximos:
+
+$$
+\frac{\overline{UVA}(h)}
+{\max_h \overline{UVA}(h)}
+$$
+
+$$
+\frac{\overline{UVB}(h)}
+{\max_h \overline{UVB}(h)}
+$$
+
+A partir de estos perfiles construimos un indicador relativo de radiación, definido como el promedio de ambas componentes:
+
+$$
+\frac{
+UVA_{\mathrm{norm}}(h)+UVB_{\mathrm{norm}}(h)
+}{2}.
+$$
+
+Finalmente, normalizamos este indicador respecto a su valor máximo, de modo que su máximo diario sea igual a uno. El perfil obtenido presenta valores cercanos a cero durante la noche, aumenta durante las primeras horas de la mañana y alcanza su máximo alrededor de las 12:00 h, para posteriormente disminuir durante la tarde. Este comportamiento representa el ciclo diario de radiación observado en el periodo seleccionado.
+
+Es importante señalar que el indicador $UV_{\mathrm{proxy}}(h)$ no corresponde directamente a la tasa de fotólisis del $\mathrm{NO}_2$. Para calcular esta última de manera física sería necesario disponer de información espectral de la radiación, así como de las propiedades de absorción y del rendimiento cuántico de la reacción. Por ello, utilizamos el indicador como una aproximación del comportamiento horario de la radiación solar.
+
+Para construir el nuevo perfil de $k_3(t)$, conservamos el valor máximo del perfil original del modelo,
+
+$$
+k_{3,\max}=0.0103804
+$$
+
+y lo multiplicamos por el indicador relativo de radiación obtenido para la Ciudad de México:
+
+$$
+k_3(h)=k_{3,\max}\,UV_{\mathrm{proxy}}(h)
+$$
+
+De esta manera, mantenemos la escala máxima del parámetro original, pero sustituimos su distribución horaria por una que reproduce aproximadamente el comportamiento de la radiación observado en la Ciudad de México durante el periodo seleccionado. Esta decisión permite adaptar la variación temporal de la fotólisis sin modificar arbitrariamente su valor máximo.
+
+En la implementación computacional se conserva, además, la conversión utilizada originalmente en el modelo:
+
+$$
+k_{3,\mathrm{modelo}}(h)=60\,k_3(h)
+$$
+
+Así, el parámetro empleado en las simulaciones queda definido a partir del perfil horario de radiación de la Ciudad de México, manteniendo el factor de conversión de la implementación original.
+
+En conclusión, la adaptación de $k_3(t)$ consiste en conservar la magnitud máxima del perfil original y modificar su comportamiento horario utilizando como referencia las mediciones de radiación UVA y UVB de la REDMET. Esto permite representar de manera aproximada el ciclo diario de radiación de la Ciudad de México, aunque no constituye una recalibración fotoquímica directa de la tasa de fotólisis.
+
+
+
+\begin{table}[htbp]
+    \centering
+    \begin{tabular}{lcc}
+        \hline
+        \textbf{Parámetro} & \textbf{Modelo original} & \textbf{Adaptación CDMX} \\
+        \hline
+        $k_3(t)$ & Perfil del 21 de marzo & Perfil UVA/UVB de CDMX \\
+        Máximo de $k_3$ antes de conversión & 0.0103804 & 0.0103804 \\
+        Temperatura de $k_{1,\mathrm{def}}$ & 300 K & 293.89 K \\
+        $E_{\mathrm{NOx}}$ & 1.35 ppb/L95 & 867.7895 ppb/L95 \\
+        $E_{\mathrm{ROC}}$ & 0.1175 ppb/L95 & 4294.88 ppb/L95 \\
+        Proporción $\mathrm{NO}/\mathrm{NO}_2$ & 90/10 & 90/10, sin cambios \\
+        \hline
+    \end{tabular}
+    \caption{Comparación de los parámetros del modelo original y su adaptación a las condiciones de la Ciudad de México.}
+    \label{tab:parametros_modelo_cdmx}
+\end{table}
 
 %Para NO y No2 se mantendran los paámetros del articulo a 90/10
 %
