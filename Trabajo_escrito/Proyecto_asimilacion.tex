@@ -731,7 +731,7 @@ $$
 Para la superficie horizontal se consideró una extensión territorial de $1494\text{ km}^2$, correspondiente a la superficie reportada en el inventario para la Ciudad de México. Por lo tanto:
 
 $$
-A=1494\times 10^6\text{ m}^2
+A=1494\times 10^6\text{ m}^2=1.494\times10^9\text{ m}^2
 $$
 
 En cuanto a la presión atmosférica, debido a que la Ciudad de México se encuentra aproximadamente a $2240\text{ m}$ sobre el nivel del mar, se tomó como referencia una presión barométrica de $587\text{ mmHg}$, equivalente a:
@@ -760,17 +760,11 @@ R &= 8.314462618\text{ J mol}^{-1}\text{ K}^{-1}.
 \end{aligned}
 $$
 
-Ahora bien, mediante la ley de los gases ideales, la cantidad de sustancia de aire contenida en dicho volumen se calcula como:
+Ahora bien, mediante la ley de los gases ideales, la cantidad de sustancia de aire contenida en dicho volumen es:
 
 $$
 n_{\text{aire}}=\frac{PV}{RT}
-=\frac{PAH}{RT}
-$$
-
-Sustituyendo los valores anteriores:
-
-$$
-n_{\text{aire}}=
+=\frac{PAH}{RT} =
 \frac{
 (78\,259.0)(1.494\times10^9)(1000)
 }{
@@ -781,15 +775,14 @@ $$
 donde:
 
 \begin{itemize}
-    \item $P$ es la presión atmosférica, para la Ciudad de México se tomó como referencia $78\,259.0\text{ Pa}$.
-    \item $A$ es el área horizontal considerada, equivalente a $1.494\times10^9\text{ m}^2$.
-    \item $H$ es la altura de la capa de mezcla, para la primera aproximación se consideró $1000\text{ m}$.
-    \item $T$ es la temperatura absoluta expresada en kelvin, obtenida a partir del promedio de las mediciones de REDMET, equivalente a $293.89\text{ K}$.
+    \item $P$ es la presión atmosférica
+    \item $A$ es el área horizontal considerada
+    \item $H$ es la altura de la capa de mezcla
+    \item $T$ es la temperatura absoluta expresada en kelvin
     \item $R$ es la constante universal de los gases ideales, cuyo valor es $8.314462618\text{ J mol}^{-1}\text{ K}^{-1}$.
 \end{itemize}
 
-Finalmente, las tasas de emisión expresadas en ppb por día se obtienen dividiendo la cantidad de sustancia emitida diariamente entre la cantidad de sustancia de aire contenida en el volumen considerado y multiplicando por $10^9$:
-
+Finalmente, las tasas de emisión expresadas en ppb por día se obtienen dividiendo la cantidad de sustancia emitida diariamente entre la cantidad de sustancia de aire contenida en el volumen considerado y multiplicando por $10^9$, obteniendo así:
 $$
 E^{COV}=
 \frac{n_{COV}}{n_{\text{aire}}}\cdot 10^9
