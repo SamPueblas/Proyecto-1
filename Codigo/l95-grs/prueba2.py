@@ -16,7 +16,7 @@ obs_interval_hours = 6
 total_hours = 120
 burn_in_hours = 24
 L = [0, 1, 5]
-n_obs = [1, 2, 4, 5, 8, 10, 20, 40]
+n_obs = [1, 2, 4, 5, 8]
 np.random.seed(12345)
 model.adaptive_option = True
 
@@ -204,7 +204,7 @@ def asm_method(L_, E_base_, Y_obs, H_obs, R, R_inv):
                 S,
                 eps=1e-4,
                 tol=1e-3,
-                j_max=30,
+                j_max=15,
                 tau=1e-3,
             )
 
