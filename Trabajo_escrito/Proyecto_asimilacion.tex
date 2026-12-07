@@ -697,7 +697,6 @@ El caso $L=5$ de nuestra implementación presenta picos de RMSE y, en algunos ci
 
 
 %Siento que está parte va en discusión, porque estamos dando razones de porque no salio, acá solo tenemos que decir como lo hicimos.
-El comportamiento inestable observado para la ventana larga $L=5$ no implica necesariamente que el modelo L95-GRS o el algoritmo de asimilación estén implementados de manera incorrecta. El artículo de Haussaire y Bocquet reconoce que, al utilizar un ensamble finito de tamaño $N=20$, las covarianzas estimadas presentan errores de muestreo. Para tratar este problema, los autores utilizan el esquema de tamaño finito IEnKS-N, el cual incorpora un tratamiento equivalente a una inflación óptima asociada a los errores de muestreo, sin requerir el ajuste manual de un factor de inflación. En contraste, la implementación utilizada en este trabajo corresponde a una versión simplificada del IEnKS, con una inflación multiplicativa prescrita mediante el parámetro $\lambda$. Además, los resultados del artículo se obtienen mediante corridas mucho más largas y promedios estadísticos después de un periodo de \textit{burn-in}, mientras que los experimentos realizados aquí usan una sola semilla, un número reducido de ciclos de asimilación y una ventana temporal limitada. Por ello, los picos de RMSE y la degradación observada para $L=5$ pueden estar asociados a errores de muestreo, a la no linealidad de la química, a la duración corta del experimento, a la aproximación numérica del IEnKS o a una combinación de estos factores. En consecuencia, se propone utilizar ventanas más cortas, como $L=1$ o $L=3$, y explorar valores moderados de inflación, por ejemplo $\lambda=1.02$ o $\lambda=1.04$, antes de emplear una ventana de 30~h. Esta decisión no reproduce exactamente el esquema IEnKS-N del artículo, pero permite realizar un experimento estable y consistente con los objetivos del proyecto, manteniendo explícita esta limitación en la discusión de resultados \cite{Haussaire2016}.
 
 \subsection{Delimitación espacial y temporal}
 En el presente proyecto se aplicarán a la Ciudad de México los métodos de asimilación de datos y el modelo L95-GRS abordados. De acuerdo con la Dirección de Monitoreo Atmosférico, la CDMX tiene una temporada conocida como temporada seca-caliente o temporada de ozono. Esta suele abarcar desde la segunda quincena de febrero hasta junio, cuando comienza la temporada de lluvias. Durante esos meses se combinan:
@@ -877,16 +876,29 @@ E^{ROC}=
 \frac{5n_{COV}}{n_{\text{aire}}}\cdot 10^9
 \approx
 \frac{5(8,220,091.3242)}{4.78482\times10^{13}}\cdot 10^9
-\approx 858.976
+\approx 858.976\text{ ppbC/día}
 $$
 
+Posteriormente, como una unidad de Lorenz-95 equivale a 120 horas o 5 días, entonces:
+\[
+E_{\mathrm{ROC,L95}}
+=
+858.976(5)
+=
+4294.88\ \mathrm{ppbC/L95}
+\]
 
+
+%Para NO y No2 se mantendran los paámetros del articulo a 90/10
+%
 
 
 
 \section{Resultados}
 
 \section{Discusión}
+% puede camnbiar el el ienks-n si jala al final
+El comportamiento inestable observado para la ventana larga $L=5$ no implica necesariamente que el modelo L95-GRS o el algoritmo de asimilación estén implementados de manera incorrecta. El artículo de Haussaire y Bocquet reconoce que, al utilizar un ensamble finito de tamaño $N=20$, las covarianzas estimadas presentan errores de muestreo. Para tratar este problema, los autores utilizan el esquema de tamaño finito IEnKS-N, el cual incorpora un tratamiento equivalente a una inflación óptima asociada a los errores de muestreo, sin requerir el ajuste manual de un factor de inflación. En contraste, la implementación utilizada en este trabajo corresponde a una versión simplificada del IEnKS, con una inflación multiplicativa prescrita mediante el parámetro $\lambda$. Además, los resultados del artículo se obtienen mediante corridas mucho más largas y promedios estadísticos después de un periodo de \textit{burn-in}, mientras que los experimentos realizados aquí usan una sola semilla, un número reducido de ciclos de asimilación y una ventana temporal limitada. Por ello, los picos de RMSE y la degradación observada para $L=5$ pueden estar asociados a errores de muestreo, a la no linealidad de la química, a la duración corta del experimento, a la aproximación numérica del IEnKS o a una combinación de estos factores. En consecuencia, se propone utilizar ventanas más cortas, como $L=1$ o $L=3$, y explorar valores moderados de inflación, por ejemplo $\lambda=1.02$ o $\lambda=1.04$, antes de emplear una ventana de 30~h. Esta decisión no reproduce exactamente el esquema IEnKS-N del artículo, pero permite realizar un experimento estable y consistente con los objetivos del proyecto, manteniendo explícita esta limitación en la discusión de resultados \cite{Haussaire2016}.
 
 \section{Conclusiones}
 
