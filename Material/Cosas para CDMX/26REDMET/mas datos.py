@@ -3,6 +3,7 @@ import pandas as pd
 import matplotlib.pyplot as plt
 from pathlib import Path
 import unicodedata
+import numpy as np
 
 # ==========================================
 # 1. CONFIGURACION
@@ -345,3 +346,40 @@ print("================================")
 print(f"Datos limpios: {salida}")
 print(f"Perfiles horarios: {salida_perfiles}")
 print(f"Graficas: {CARPETA_GRAFICAS}")
+
+###########################################################
+#Promedio de temperatura
+
+filepath = Path(__file__).parent / "2026TMP.xls"
+estacion = "PED"
+fecha_inicio = pd.Timestamp("2026-04-13")
+fecha_fin = pd.Timestamp("2026-05-10")
+
+df = pd.read_excel(filepath, sheet_name="2026TMP")
+df["Fecha"] = pd.to_datetime(df["FECHA"], errors="coerce")
+df["Hora"] = pd.to_numeric(df["HORA"], errors="coerce")
+tmp = pd.to_numeric(df[estacion], errors="coerce").where(
+    lambda s: s > -90, np.nan
+)
+
+mask = (
+    (df["Fecha"].dt.normalize() >= fecha_inicio)
+    & (df["Fecha"].dt.normalize() <= fecha_fin)
+    & (df["Hora"].between(1, 24))
+)
+
+tmp_periodo = tmp.loc[mask].dropna()
+prom_diario = (
+    pd.DataFrame(
+        {"Dia": df.loc[mask, "Fecha"].dt.normalize(), "TMP": tmp.loc[mask]}
+    )
+    .groupby("Dia")["TMP"]
+    .mean()
+)
+
+print(
+    f"Promedio general ({fecha_inicio.date()} a {fecha_fin.date()}):"
+    f" {tmp_periodo.mean():.2f} °C"
+)
+print("\nPromedio diario:")
+print(prom_diario.round(2).to_string())

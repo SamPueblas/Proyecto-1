@@ -699,6 +699,139 @@ El caso $L=5$ de nuestra implementación presenta picos de RMSE y, en algunos ci
 El comportamiento inestable observado para la ventana larga $L=5$ no implica necesariamente que el modelo L95-GRS o el algoritmo de asimilación estén implementados de manera incorrecta. El artículo de Haussaire y Bocquet reconoce que, al utilizar un ensamble finito de tamaño $N=20$, las covarianzas estimadas presentan errores de muestreo. Para tratar este problema, los autores utilizan el esquema de tamaño finito IEnKS-N, el cual incorpora un tratamiento equivalente a una inflación óptima asociada a los errores de muestreo, sin requerir el ajuste manual de un factor de inflación. En contraste, la implementación utilizada en este trabajo corresponde a una versión simplificada del IEnKS, con una inflación multiplicativa prescrita mediante el parámetro $\lambda$. Además, los resultados del artículo se obtienen mediante corridas mucho más largas y promedios estadísticos después de un periodo de \textit{burn-in}, mientras que los experimentos realizados aquí usan una sola semilla, un número reducido de ciclos de asimilación y una ventana temporal limitada. Por ello, los picos de RMSE y la degradación observada para $L=5$ pueden estar asociados a errores de muestreo, a la no linealidad de la química, a la duración corta del experimento, a la aproximación numérica del IEnKS o a una combinación de estos factores. En consecuencia, se propone utilizar ventanas más cortas, como $L=1$ o $L=3$, y explorar valores moderados de inflación, por ejemplo $\lambda=1.02$ o $\lambda=1.04$, antes de emplear una ventana de 30~h. Esta decisión no reproduce exactamente el esquema IEnKS-N del artículo, pero permite realizar un experimento estable y consistente con los objetivos del proyecto, manteniendo explícita esta limitación en la discusión de resultados \cite{Haussaire2016}.
 
 
+\subsubsection{Caso de CDMX}
+%Faltan cosas de como elegimos las fechas y eso, luego lo redacto
+
+Según el inventario de la SEDEMA (2022), las emisiones fueron:
+
+%%% Tabla
+
+De este modo, la masa emitida en gramos diariamente para ambos componentes fue:
+$$
+\dot{m}_{COV} = \frac{225,025,000,000}{365} =616,506,849.315\text{ g/día}
+$$
+$$
+\dot{m}_{NOx} = \frac{139,480,000,000}{365} =382,136,986.3013\text{ g/día}
+$$
+
+Y como el modelo trabaja con concentraciones en ppb, que son proporciones molares, será necesaria su conversión. Para ello, como $\text{NO}_x$ representa una familia de gases y siguiendo el inventario de emisiones, se tomó como referencia para su peso molecular el del $\text{NO}_2$, siendo de 46.01 g/mol. En el caso de COV se tomó su peso molecular como 75 g/mol, ya que su masa total engloba desde compuestos muy ligeros, como el etano o propano ($\sim 30\text{-}44\text{ g/mol})$), hasta aromáticos, oxigenados o hidrocarburos más pesados ($\ge 90\text{-}120\text{ g/mol}$):
+$$
+n_{\text{COV}}=\frac{616,506,849.315\text{ g/día}}{75 \text{ g/mol}} = 8,220,091.3242\text{ mol/día}
+$$
+$$
+n_{\text{NOx}}=\frac{382,136,986.3013\text{ g/día}}{46.01 \text{ g/mol}} = 8,304,433.3\text{ mol/día}
+$$
+
+Una vez obtenida la cantidad de sustancia, es necesario expresarla como una proporción respecto a la cantidad de aire contenida en el volumen atmosférico representado por el modelo. Para ello, se considera que dicho volumen está determinado por el área horizontal del dominio y la altura de la capa de mezcla:
+
+$$
+V=A\cdot H
+$$
+
+Para la superficie horizontal se consideró una extensión territorial de $1494\text{ km}^2$, correspondiente a la superficie reportada en el inventario para la Ciudad de México. Por lo tanto:
+
+$$
+A=1494\times 10^6\text{ m}^2
+$$
+
+En cuanto a la presión atmosférica, debido a que la Ciudad de México se encuentra aproximadamente a $2240\text{ m}$ sobre el nivel del mar, se tomó como referencia una presión barométrica de $587\text{ mmHg}$, equivalente a:
+
+$$
+P=587(133.322)=78\,259.0\text{ Pa}
+$$
+
+En última instancia, se utilizará el promedio obtenido durante este periodo a partir de las mediciones de la estación de REDMET, cuyo valor fue de $20.74\,^\circ\text{C}$. Por lo tanto, la temperatura absoluta correspondiente es:
+
+$$
+T=20.74+273.15=293.89\text{ K}
+$$
+
+Por otro lado, la altura de la capa de mezcla atmosférica no permanece constante a lo largo del día. Estudios realizados en la Ciudad de México reportan que puede presentar valores de aproximadamente $300\text{ m}$ durante las primeras horas del día y alcanzar alturas cercanas a $4000\text{ m}$ durante la tarde \textbf{FALTA LA CITA JEJE LOL}. Por esta razón, se considera que $H$ es una variable dependiente del tiempo. Para una primera aproximación numérica se utilizó $H=1000\text{ m}$.
+
+En consecuencia, los parámetros utilizados inicialmente son:
+
+$$
+\begin{aligned}
+A &= 1.494\times 10^9\text{ m}^2,\\
+P &= 78\,259.0\text{ Pa},\\
+T &= 293.89\text{ K},\\
+H &= 1000\text{ m},\\
+R &= 8.314462618\text{ J mol}^{-1}\text{ K}^{-1}.
+\end{aligned}
+$$
+
+Ahora bien, mediante la ley de los gases ideales, la cantidad de sustancia de aire contenida en dicho volumen se calcula como:
+
+$$
+n_{\text{aire}}=\frac{PV}{RT}
+=\frac{PAH}{RT}
+$$
+
+Sustituyendo los valores anteriores:
+
+$$
+n_{\text{aire}}=
+\frac{
+(78\,259.0)(1.494\times10^9)(1000)
+}{
+(8.314462618)(293.89)
+}
+$$
+
+donde:
+
+\begin{itemize}
+    \item $P$ es la presión atmosférica, para la Ciudad de México se tomó como referencia $78\,259.0\text{ Pa}$.
+    \item $A$ es el área horizontal considerada, equivalente a $1.494\times10^9\text{ m}^2$.
+    \item $H$ es la altura de la capa de mezcla, para la primera aproximación se consideró $1000\text{ m}$.
+    \item $T$ es la temperatura absoluta expresada en kelvin, obtenida a partir del promedio de las mediciones de REDMET, equivalente a $293.89\text{ K}$.
+    \item $R$ es la constante universal de los gases ideales, cuyo valor es $8.314462618\text{ J mol}^{-1}\text{ K}^{-1}$.
+\end{itemize}
+
+Finalmente, las tasas de emisión expresadas en ppb por día se obtienen dividiendo la cantidad de sustancia emitida diariamente entre la cantidad de sustancia de aire contenida en el volumen considerado y multiplicando por $10^9$:
+
+$$
+E^{COV}=
+\frac{n_{COV}}{n_{\text{aire}}}\cdot 10^9
+=
+\frac{n_{COV}RT}{PAH}\cdot 10^9
+$$
+
+$$
+E^{NO_x}=
+\frac{n_{NO_x}}{n_{\text{aire}}}\cdot 10^9
+=
+\frac{n_{NO_x}RT}{PAH}\cdot 10^9
+$$
+
+Para la conversión de COV a ROC, es necesario expresar la cantidad de sustancia en términos de carbono, dado que la especie ROC del modelo se expresa en $\text{ppbC/día}$. Como aproximación, se consideró que el peso molecular promedio de los COV es de $75\text{ g/mol}$ y que una molécula representativa contiene cinco átomos de carbono. Por tanto, la masa de carbono por mol de COV se estima como:
+
+$$
+PM_C=5(12.011)=60.055\text{ g/mol}
+$$
+
+De esta manera, la fracción másica de carbono se obtiene mediante:
+
+$$
+f_C=\frac{60.055}{75}\approx 0.801
+$$
+
+Asimismo, la cantidad de sustancia expresada en términos de carbono corresponde a cinco veces la cantidad molar de COV:
+
+$$
+n_{ROC}=5n_{COV}
+$$
+
+Por consiguiente, la tasa de emisión de ROC en unidades de $\text{ppbC/día}$ se calcula como:
+
+$$
+E^{ROC}=
+\frac{5n_{COV}}{n_{\text{aire}}}\cdot 10^9
+=
+\frac{5n_{COV}RT}{PAH}\cdot 10^9
+$$
+
+Esta conversión constituye una aproximación basada en una composición molecular promedio de los COV, por lo que sus resultados dependen de la hipótesis adoptada sobre el número promedio de átomos de carbono por molécula.
 
 
 
