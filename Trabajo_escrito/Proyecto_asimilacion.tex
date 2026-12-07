@@ -698,6 +698,8 @@ El caso $L=5$ de nuestra implementación presenta picos de RMSE y, en algunos ci
 %Siento que está parte va en discusión, porque estamos dando razones de porque no salio, acá solo tenemos que decir como lo hicimos.
 El comportamiento inestable observado para la ventana larga $L=5$ no implica necesariamente que el modelo L95-GRS o el algoritmo de asimilación estén implementados de manera incorrecta. El artículo de Haussaire y Bocquet reconoce que, al utilizar un ensamble finito de tamaño $N=20$, las covarianzas estimadas presentan errores de muestreo. Para tratar este problema, los autores utilizan el esquema de tamaño finito IEnKS-N, el cual incorpora un tratamiento equivalente a una inflación óptima asociada a los errores de muestreo, sin requerir el ajuste manual de un factor de inflación. En contraste, la implementación utilizada en este trabajo corresponde a una versión simplificada del IEnKS, con una inflación multiplicativa prescrita mediante el parámetro $\lambda$. Además, los resultados del artículo se obtienen mediante corridas mucho más largas y promedios estadísticos después de un periodo de \textit{burn-in}, mientras que los experimentos realizados aquí usan una sola semilla, un número reducido de ciclos de asimilación y una ventana temporal limitada. Por ello, los picos de RMSE y la degradación observada para $L=5$ pueden estar asociados a errores de muestreo, a la no linealidad de la química, a la duración corta del experimento, a la aproximación numérica del IEnKS o a una combinación de estos factores. En consecuencia, se propone utilizar ventanas más cortas, como $L=1$ o $L=3$, y explorar valores moderados de inflación, por ejemplo $\lambda=1.02$ o $\lambda=1.04$, antes de emplear una ventana de 30~h. Esta decisión no reproduce exactamente el esquema IEnKS-N del artículo, pero permite realizar un experimento estable y consistente con los objetivos del proyecto, manteniendo explícita esta limitación en la discusión de resultados \cite{Haussaire2016}.
 
+\subsubsection{Delimitación espacial y temporal}
+En el presente proyecto se estudará 
 
 \subsubsection{Caso de CDMX}
 %Faltan cosas de como elegimos las fechas y eso, luego lo redacto
@@ -740,7 +742,7 @@ $$
 P=587(133.322)=78\,259.0\text{ Pa}
 $$
 
-En última instancia, se utilizará el promedio obtenido durante este periodo a partir de las mediciones de la estación de REDMET, cuyo valor fue de $20.74\,^\circ\text{C}$. Por lo tanto, la temperatura absoluta correspondiente es:
+En última instancia, se utilizará el promedio obtenido durante este periodo a partir de las mediciones de las estaciones de REDMET, cuyo valor fue de $20.74\,^\circ\text{C}$. Por lo tanto, la temperatura absoluta correspondiente es:
 
 $$
 T=20.74+273.15=293.89\text{ K}
@@ -770,6 +772,7 @@ n_{\text{aire}}=\frac{PV}{RT}
 }{
 (8.314462618)(293.89)
 }
+\approx 4.78482\times10^{13}
 $$
 
 donde:
@@ -786,15 +789,17 @@ Finalmente, las tasas de emisión expresadas en ppb por día se obtienen dividie
 $$
 E^{COV}=
 \frac{n_{COV}}{n_{\text{aire}}}\cdot 10^9
-=
-\frac{n_{COV}RT}{PAH}\cdot 10^9
+\approx
+\frac{8,220,091.3242}{4.78482\times10^{13}}\cdot 10^9
+\approx 171.7952
 $$
 
 $$
 E^{NO_x}=
 \frac{n_{NO_x}}{n_{\text{aire}}}\cdot 10^9
-=
-\frac{n_{NO_x}RT}{PAH}\cdot 10^9
+\approx
+\frac{8,304,433.3}{4.78482\times10^{13}}\cdot 10^9
+\approx 173.5579
 $$
 
 Ahora bien, para la conversión de COV a ROC, es necesario expresar la cantidad de sustancia en términos de carbono, dado que la especie ROC del modelo se expresa en $\text{ppbC/día}$. Como aproximación, se consideró que el peso molecular promedio de los COV es de $75\text{ g/mol}$ y que una molécula representativa contiene cinco átomos de carbono. Por tanto, la masa de carbono por mol de COV se estima como:
@@ -820,8 +825,9 @@ Por consiguiente, la tasa de emisión de ROC en unidades de $\text{ppbC/día}$ s
 $$
 E^{ROC}=
 \frac{5n_{COV}}{n_{\text{aire}}}\cdot 10^9
-=
-\frac{5n_{COV}RT}{PAH}\cdot 10^9
+\approx
+\frac{5(8,220,091.3242)}{4.78482\times10^{13}}\cdot 10^9
+\approx 858.976
 $$
 
 
