@@ -699,7 +699,44 @@ El caso $L=5$ de nuestra implementación presenta picos de RMSE y, en algunos ci
 El comportamiento inestable observado para la ventana larga $L=5$ no implica necesariamente que el modelo L95-GRS o el algoritmo de asimilación estén implementados de manera incorrecta. El artículo de Haussaire y Bocquet reconoce que, al utilizar un ensamble finito de tamaño $N=20$, las covarianzas estimadas presentan errores de muestreo. Para tratar este problema, los autores utilizan el esquema de tamaño finito IEnKS-N, el cual incorpora un tratamiento equivalente a una inflación óptima asociada a los errores de muestreo, sin requerir el ajuste manual de un factor de inflación. En contraste, la implementación utilizada en este trabajo corresponde a una versión simplificada del IEnKS, con una inflación multiplicativa prescrita mediante el parámetro $\lambda$. Además, los resultados del artículo se obtienen mediante corridas mucho más largas y promedios estadísticos después de un periodo de \textit{burn-in}, mientras que los experimentos realizados aquí usan una sola semilla, un número reducido de ciclos de asimilación y una ventana temporal limitada. Por ello, los picos de RMSE y la degradación observada para $L=5$ pueden estar asociados a errores de muestreo, a la no linealidad de la química, a la duración corta del experimento, a la aproximación numérica del IEnKS o a una combinación de estos factores. En consecuencia, se propone utilizar ventanas más cortas, como $L=1$ o $L=3$, y explorar valores moderados de inflación, por ejemplo $\lambda=1.02$ o $\lambda=1.04$, antes de emplear una ventana de 30~h. Esta decisión no reproduce exactamente el esquema IEnKS-N del artículo, pero permite realizar un experimento estable y consistente con los objetivos del proyecto, manteniendo explícita esta limitación en la discusión de resultados \cite{Haussaire2016}.
 
 \subsection{Delimitación espacial y temporal}
-En el presente proyecto se estudará 
+En el presente proyecto se aplicarán a la Ciudad de México los métodos de asimilación de datos y el modelo L95-GRS abordados. De acuerdo con la Dirección de Monitoreo Atmosférico, la CDMX tiene una temporada conocida como temporada seca-caliente o temporada de ozono. Esta suele abarcar desde la segunda quincena de febrero hasta junio, cuando comienza la temporada de lluvias. Durante esos meses se combinan:
+\begin{itemize}
+    \item Temperaturas elevadas
+    \item Radiación solar intensa
+    \item Poca humedad
+    \item Vientos débiles
+\end{itemize}
+
+Condiciones que favorecen la formación y acumulación de ozono. Por ende, se contemplaron las 4 semanas consecutivas con mayor índice de radiación solar para determinar los parámetros de aplicación, basándonos en las mediciones del SEDEMA de este año. Para ello, primero se identificaron los registros de radiación UVA y UVB de todas las estaciones de monitoreo disponibles. En lugar de tomar únicamente los datos de una estación particular, se calculó un promedio general que permitiera representar las condiciones de radiación en el conjunto de la Ciudad de México. Para cada registro temporal, el promedio entre las estaciones se obtuvo mediante:
+
+$$
+\overline{X}(t)=\frac{1}{N_t}\sum_{i=1}^{N_t}X_i(t)
+$$
+
+donde $X_i(t)$ representa la medición de la estación $i$ en el instante $t$, mientras que $N_t$ corresponde al número de estaciones con registros válidos en ese momento. Posteriormente, se calcularon los promedios semanales de UVA y UVB a partir de estos valores. Con el propósito de combinar ambas variables, se realizó una estandarización mediante puntuaciones Z:
+
+$$
+Z_{\mathrm{UVA}}=\frac{\overline{\mathrm{UVA}}-\mu_{\mathrm{UVA}}}{\sigma_{\mathrm{UVA}}}
+$$
+
+$$
+Z_{\mathrm{UVB}}=\frac{\overline{\mathrm{UVB}}-\mu_{\mathrm{UVB}}}{\sigma_{\mathrm{UVB}}}
+$$
+
+donde $\mu$ y $\sigma$ representan la media y la desviación estándar de los promedios semanales correspondientes. A partir de estos valores se construyó un índice combinado de radiación solar, definido como:
+
+$$
+I_{\mathrm{UV}}=\frac{Z_{\mathrm{UVA}}+Z_{\mathrm{UVB}}}{2}
+$$
+
+Una vez obtenido el índice para cada semana, se evaluaron ventanas móviles de cuatro semanas consecutivas mediante:
+
+$$
+\overline{I}{\mathrm{UV},4}=
+\frac{1}{4}\sum{j=0}^{3}I_{\mathrm{UV},t-j}
+$$
+
+De esta manera, se identificó el intervalo de cuatro semanas con el mayor valor promedio del índice combinado, el cual comprende del 13 de abril del 2026 al 10 de mayo de 2026. Además, partiendo de las mediciones de las estaciones de REDMET en conjunto, este periodo coincide con el de mayor temperatura promedio en la ciudad, por lo que se seleccionó como periodo de referencia para el análisis meteorológico.
 
 \subsection{Caso de CDMX}
 %Faltan cosas de como elegimos las fechas y eso, luego lo redacto
