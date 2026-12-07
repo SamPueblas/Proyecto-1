@@ -18,8 +18,8 @@ ARCHIVOS = {
 
 ESTACION = "CCA"
 
-FECHA_INICIO = pd.Timestamp("2026-04-20")
-FECHA_FIN = pd.Timestamp("2026-05-17")
+FECHA_INICIO = pd.Timestamp("2026-04-13")
+FECHA_FIN = pd.Timestamp("2026-05-10")
 
 # ==========================================
 # 2. FUNCIONES AUXILIARES
