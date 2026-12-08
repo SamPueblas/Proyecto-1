@@ -131,32 +131,32 @@ def ienks_n_cycle(
     epsilon_N=None,
     U=None,
 ):
-    """Ejecuta un ciclo bundle IEnKS-N con Levenberg--Marquardt.
+    """Ejecuta un ciclo bundle IEnKS-N (SDA) con Levenberg--Marquardt.
 
     Implementa el prior de tamaño finito de Bocquet y Sakov (2012)
-    en el espacio del ensamble y extiende las contribuciones de las
-    observaciones a una ventana temporal de longitud L. A diferencia de
-    ``ienks_cycle``, no usa una inflación multiplicativa prescrita: el
-    prior finito estima la inflación de forma adaptativa.
-
-    El argumento ``M_step`` debe propagar un miembro del ensamble un paso
-    de la ventana. Las columnas de E0 son los miembros del ensamble.
+    en el espacio del ensamble y asimila las observaciones nuevas en el
+    intervalo [L - S + 1, L] de la ventana temporal de longitud L.
     """
     M, N = E0.shape
+    assert 1 <= S <= L, f"Se requiere 1 <= S <= L, recibido S={S}, L={L}"
+
     ones = np.ones((N, 1))
+    identity = np.eye(N)
 
     if epsilon_N is None:
         # Caso en que tanto la media como la covarianza empíricas son inciertas.
         epsilon_N = 1.0 + 1.0 / N
+
     if U is None:
-        U = np.eye(N)
+        U = identity.copy()
+    else:
+        assert np.allclose(U @ ones, ones), "La matriz U debe preservar la media (U @ 1 = 1)"
 
     x0_0 = (E0 @ ones) / N
     A0 = E0 - x0_0 @ ones.T
-    identity = np.eye(N)
 
     def evaluate(w):
-        """Evalúa costo, gradiente y Hessiano aproximado en w."""
+        """Evalúa costo, gradiente, Hessiano exacto y Hessiano GN en w."""
         x0 = x0_0 + A0 @ w
         E_curr = x0 @ ones.T + eps * A0
 
@@ -170,7 +170,8 @@ def ienks_n_cycle(
                 E_next[:, n] = M_step(E_curr[:, n], k - 1, k)
             E_curr = E_next
 
-            if y_list[k - 1] is not None:
+            # Asimilación SDA: solo observaciones nuevas en [L - S + 1, L]
+            if k >= (L - S + 1) and y_list[k - 1] is not None:
                 H_k = H_list[k - 1]
                 y_k = y_list[k - 1].reshape(-1, 1)
                 R_k_inv = R_inv_list[k - 1]
@@ -186,19 +187,26 @@ def ienks_n_cycle(
 
         w_norm_sq = (w.T @ w).item()
         q = epsilon_N + w_norm_sq
+
         prior_cost = 0.5 * N * np.log(q)
         grad_prior = N * w / q
-        hess_prior = N * (q * identity - 2.0 * (w @ w.T)) / (q**2)
+
+        # Hessiano exacto del prior (puede volverse indefinido si ||w||^2 > epsilon_N)
+        hess_prior_exact = N * (q * identity - 2.0 * (w @ w.T)) / (q**2)
+        # Aproximación Gauss-Newton definida positiva del prior
+        hess_prior_gn = (N / q) * identity
 
         cost = prior_cost + obs_cost
         grad = grad_prior + grad_obs
-        hess = hess_prior + hess_obs
-        hess = 0.5 * (hess + hess.T)
 
-        return cost, grad, hess, x0
+        hess_exact = 0.5 * ((hess_prior_exact + hess_obs) + (hess_prior_exact + hess_obs).T)
+        hess_gn = 0.5 * ((hess_prior_gn + hess_obs) + (hess_prior_gn + hess_obs).T)
+
+        return cost, grad, hess_exact, hess_gn, x0
 
     w = np.zeros((N, 1))
-    cost, grad, hess, x0 = evaluate(w)
+    cost, grad, hess, hess_gn, x0 = evaluate(w)
+
     diagonal_scale = max(float(np.max(np.abs(np.diag(hess)))), 1.0)
     mu = tau * diagonal_scale
     nu = 2.0
@@ -214,11 +222,8 @@ def ienks_n_cycle(
             j += 1
             continue
 
-        if np.linalg.norm(delta_w) <= tol:
-            break
-
         w_trial = w + delta_w
-        cost_trial, grad_trial, hess_trial, x0_trial = evaluate(w_trial)
+        cost_trial, grad_trial, hess_trial, hess_gn_trial, x0_trial = evaluate(w_trial)
 
         predicted_reduction = 0.5 * (delta_w.T @ (mu * delta_w - grad)).item()
         if predicted_reduction <= 0.0 or not np.isfinite(cost_trial):
@@ -233,20 +238,25 @@ def ienks_n_cycle(
             cost = cost_trial
             grad = grad_trial
             hess = hess_trial
+            hess_gn = hess_gn_trial
             x0 = x0_trial
-            mu *= max(1.0 / 3.0, 1.0 - (2.0 * rho - 1.0)**3)
+            mu *= max(1.0 / 3.0, 1.0 - (2.0 * rho - 1.0) ** 3)
             nu = 2.0
+
+            # Verificar convergencia por tamaño de paso solo cuando el paso fue aceptado
+            if np.linalg.norm(delta_w) <= tol:
+                break
         else:
             mu *= nu
             nu *= 2.0
 
-    # En el mínimo, el Hessiano aproximado debe ser definido positivo.
-    eigvals, eigvecs = np.linalg.eigh(hess)
-    eigvals = np.maximum(eigvals, 1e-12)
+    # Transformación del ensamble usando el Hessiano Gauss-Newton definido positivo
+    eigvals, eigvecs = np.linalg.eigh(hess_gn)
     hess_inv_sqrt = eigvecs @ np.diag(1.0 / np.sqrt(eigvals)) @ eigvecs.T
 
     E0_analysis = x0 @ ones.T + np.sqrt(N - 1) * (A0 @ hess_inv_sqrt @ U)
 
+    # Propagar el ensamble analizado S pasos hacia adelante: E_S = M_{S <- 0}(E_0)
     E_S = E0_analysis.copy()
     for k in range(1, S + 1):
         E_next = np.empty_like(E_S)
