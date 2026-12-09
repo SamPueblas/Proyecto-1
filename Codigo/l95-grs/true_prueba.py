@@ -22,12 +22,6 @@ SPINUP_HOURS = 500
 
 
 def set_hour(h):
-    """Fija model.time en la hora absoluta h (entera).
-
-    k3_def usa int(time*120)%24; acumular model.time += Dt produce valores como
-    523.9999 y desplaza la fotólisis una hora entre verdad y ensamble (error de
-    modelo). Usar el centro de la hora hace el índice exacto y reproducible.
-    """
     model.time = (h + 0.5) * Dt
 
 

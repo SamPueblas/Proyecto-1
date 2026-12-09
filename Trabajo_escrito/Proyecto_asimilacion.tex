@@ -6,6 +6,7 @@
 \usepackage[style=authoryear]{biblatex} % Estilo autor-año
 \usepackage{algorithm}
 \usepackage{algpseudocode}
+\usepackage[spanish, mexico, es-lcroman]{babel}
 
 \addbibresource{referencias.bib}
 \newtheorem{definicion}{Definición}[section] 
@@ -20,14 +21,18 @@
 \begin{document}
 \maketitle
 
-\section{Resumen}
-
+% \section{Resumen}
+\begin{abstract}
+    La asimilación de datos permite estimar de manera óptima el estado de un sistema dinámico mediante la combinación de modelos y observaciones disponibles. En este trabajo se evalúa el desempeño de los esquemas iterativos de asimilación por ensambles el (IEnKF) y el (IEnKS)aplicados al modelo acoplado de química atmosférica Lorenz95-GRS. En la primera parte, se validó la implementación numérica replicando experimentos de referencia de la literatura, obteniendo resultados consistentes. Posteriormente, se adaptaron los parámetros del modelo a las condiciones de la Ciudad de México. Los experimentos muestran que, bajo una ventana de asimilación de $L = 5$ y con baja densidad de observaciones, los esquemas presentan dificultades para reducir el error cuadrático medio (RMSE). Con más observaciones sintéticas, el sistema converge adecuadamente y logra representar de forma satisfactoria la dinámica fotoquímica local. 
+\end{abstract}
 
 \section{Introducción}
 % En la última parte de la introducción hay que decir como viene organizado el reporte
-La necesidad de métodos más complejos para la asimilación de datos es cada vez más necesaria para poder predecir de mejor manera fenómenos atmosféricos. En el proyecto buscamos estudiar técnicas avanzadas de asimilación de datos así como técnicas numéricas y manejo de datos de monitoreo del aire. Con este experimento pretendemos analizar la incorporación de observaciones sintéticas al modelo Lorenz-95 acoplado con un sistema fotoquímico; el modelo GRS, por parámetros que se adecuen más a la CDMX. Ver si el modelo es favorable para el lugar que habitamos, pues este modelo sirve para probar esquemas complejos de asimilación. El proyecto consta de siete secciones; en la primera hablamos de los antecedentes del modelo y de las herramientas de asimilación; en el segundo apartado sentamos la base teórica para nuestras simulaciones así como el problema de la contaminación en México; en la tercera sección planteamos los objetivos del reporte; en la cuarta sección implementamos el método para poder cumplir los objetivos planteados; después de esta sección discutimos los resultados y dificultades de los experimentos de asimilación.
+La necesidad de usar métodos complejos para la asimilación de datos se ha vuelto un requisito indispensable para mejorar la predicción de fenómenos atmosféricos. En este proyecto se estudian técnicas de asimilación, métodos numéricos y el manejo de datos de monitoreo de la calidad del aire. Mediante este experimento, se busca analizar el IEnKS (Suavizador Iterativo de Kalman por Ensambles) para el modelo Lorenz-95 acoplado con el sistema fotoquímico GRS (Generic Reaction Set), ajustando sus parámetros a las condiciones de la Ciudad de México. El objetivo es evaluar su desempeño con parámetros que se adecuen a la CDMX, y aprovechar la capacidad de este sistema para poner a prueba esquemas complejos de asimilación.
 
-\section{Antecedentes}
+El documento se divide en siete secciones. En la primera se presenta esta introducción; la segunda aborda los antecedentes del modelo y de las herramientas de asimilación; en la tercera se sientan las bases teóricas del experimento junto con la problemática de la contaminación en México; la cuarta plantea los objetivos del reporte; en la quinta se detalla la implementación del método; en la sexta se discuten los resultados y las dificultades encontradas durante los experimentos, y finalmente, en la séptima se exponen las conclusiones.
+
+\section{Antecedentes} 
 
 Las condiciones atmosféricas son caóticas, entonces la pregunta es hasta qué punto la atmósfera es realmente predecible. Tenemos dos fuertes limitantes para responder está pregunta; primero, las observaciones del estado del clima son imperfectas; segundo, no somos capaces de formular las leyes reales que rigen el tiempo meteorológico, y cualquier modelo de las mismas es, inevitablemente, una aproximación (\cite{van2018dynamics}).
 
@@ -44,7 +49,7 @@ Cuando J. von Neumann y sus colaboradores comenzaron a utilizar computadoras par
 
 La asimilación evoluciono desde las correcciones sucesivas y la interpolación polinómica de sus inicios, pasando por el desarrollo de métodos de estimación secuencial (como el filtro de Kalman) y métodos basados en la teoría de control (enfoques variacionales), hasta llegar a los métodos actuales que incorporan el aprendizaje automático (\cite{Ghil2022DataAssimilation}).
 
-La asimilación de datos (DA) se aplica en todas las áreas de las ciencias del clima y en muchos otros campos. En este trabajo nos vamos a enfocar en modelos caóticos que simulan la atmósfera. En especial el presentado por J.-M. Haussaire y M. Bocquet en su artículo \textit{A low-order coupled chemistry meteorology model for testing online and offline data assimilation schemes: {L95-GRS}}
+La asimilación de datos (DA) se aplica en todas las áreas de las ciencias del clima y en muchos otros campos. En este trabajo nos vamos a enfocar en modelos caóticos que simulan la atmósfera. En especial el presentado por J.M. Haussaire y M. Bocquet en su artículo \textit{A low-order coupled chemistry meteorology model for testing online and offline data assimilation schemes: {L95-GRS}}
 
 El artículo presentado por Haussaire y Bocquet presentan el modelo químico y meteorológico, llamados $L95-GRS$, el cual combina el sistema caótico de Lorenz-95 con un modelo de química reducida para simular el transporte de contaminantes atmosféricos. Esta herramienta está diseñada para comparar esquemas avanzados de asimilación de datos. Como los son el IEnKS, IEnKS-N y ETKF. En el artículo de Haussaire se usan parámetros basados en la calidad del aire, posición y estación del año de Francia. En este trabajo queremos ver si hay posibilidad de usar estos esquemas avanzados de asimilación para la Ciudad de México y las implicaciones que tendrían estos cambios al esquema de asimilación.
 
@@ -671,32 +676,31 @@ Además de los parámetros del algoritmo, el modelo cuenta con parámetros físi
 
 Por su parte, la emisión de $\text{ROC}$ y la tasa de lavado ($\lambda$) se ajustaron empíricamente para mantener concentraciones realistas de $\text{O}_3$ y $\text{NO}_x$. Las constantes cinéticas $k_1, k_2, k_4, k_5, k_6, k_7$ se tomaron de Venkatram et al. (1994) y se evaluaron a una temperatura constante de $T = 300\text{ K}$. La constante de fotólisis $k_3$  como depende de la radiación solar (y $k_1$ también depende de ella), se calculó con el modelo Fast-JX (Voulgarakis et al., 2009) usando los valores horarios del 21 de marzo en el Ecuador.
 
+Un cambio que se hizo para la buena implementación fue fijar model.time en la hora absoluta h (entera).
+$k3\_def$ usa $int(time*120)\%24$; acumular model.time += Dt produce valores como 523.9999 y desplaza la fotólisis una hora entre verdad y ensamble. Entonces usamos el centro de la hora para el indice.
 
-
-
-
-
-
-
-
-
-
-
-
-\subsection{Por confirmar título}
-El caso $L=5$ de nuestra implementación presenta picos de RMSE y, en algunos ciclos, llega al máximo de 10 iteraciones Gauss-Newton, por lo que no reproduce el comportamiento estable de la Fig. 8. El artículo usa $N=20$, observaciones cada 6 h y el IEnKS de tamaño finito, IEnKS-N, que incorpora un tratamiento de los errores de muestreo equivalente a una inflación óptima; además, calcula estadísticas sobre corridas de aproximadamente $10^5\Delta t$ y descarta un burn-in de $5\times10^3\Delta t$. Nosotros usamos una implementación simplificada de IEnKS con $\lambda=1.0$, una sola semilla, 120 h de simulación, 20 ciclos de asimilación y burn-in de 24 h, por lo que los resultados de $L=5$ deben considerarse exploratorios y no una reproducción cuantitativa del artículo.
 
 \begin{figure}
     \centering
-    \includegraphics[width=0.9\linewidth]{Figures/figure8_rmse.pdf}
-    \caption{Análisis del RMSE del sistema L95-GRS, para el método IEnKS con tres longitudes de ventana de asimilación de datos (DAW)}
+    \includegraphics[width=0.9\linewidth]{Figures/Figure_8.png}
+    \caption{Análisis de los errores cuadráticos medios (RMSE) del filtrado para las variables del modelo L95-GRS, en función del número de observaciones de concentración, para el método IEnKS con tres longitudes de ventana de asimilación de datos (DAW).}
+    \label{fig:placeholder}
+\end{figure}
+
+
+
+Debido al poder computacional no hicimos tantos ciclos de asimilación, y ventanas pequeñas por lo que no reproduce el comportamiento estable de la Fig. 8, al cien porciento pero si podemos dar el visto bueno a la implementación pues vemos que entre más observaciones el RMSE va disminuyendo. El artículo usa $N=20$, observaciones cada 6 h y el IEnKS de tamaño finito, IEnKS-N, que incorpora un tratamiento de los errores de muestreo equivalente a una inflación óptima; además, calcula estadísticas sobre corridas de aproximadamente $10^5\Delta t$ y descarta un burn-in de $5\times10^3\Delta t$. Nosotros usamos una implementación simplificada de IEnKS con $\lambda=1.035$, una sola semilla, 180 h de simulación, 60 ciclos de asimilación y burn-in de 10 ciclos , por lo que los resultados de $L=5$ deben considerarse exploratorios y no una reproducción cuantitativa del artículo.
+
+\begin{figure}
+    \centering
+    \includegraphics[width=0.9\linewidth]{Figures/figure8_sin_normalizar.pdf}
+    \caption{Análisis del RMSE del sistema L95-GRS, para el método IEnKS con tres longitudes de ventana de asimilación de datos (DAW) sin normalizar el RMSE}
     \label{fig:placeholder}
 \end{figure}
 
 
 
 
-%Siento que está parte va en discusión, porque estamos dando razones de porque no salio, acá solo tenemos que decir como lo hicimos.
 
 \subsection{Delimitación espacial y temporal}
 En el presente proyecto se aplicarán a la Ciudad de México los métodos de asimilación de datos y el modelo L95-GRS abordados. De acuerdo con la Dirección de Monitoreo Atmosférico, la CDMX tiene una temporada conocida como temporada seca-caliente o temporada de ozono. Esta suele abarcar desde la segunda quincena de febrero hasta junio, cuando comienza la temporada de lluvias. Durante esos meses se combinan:
@@ -1002,10 +1006,10 @@ En contraste, los resultados del RMSE normalizado mostraron diferencias menos ab
 
 
 \section{Discusión}
-% puede camnbiar el el ienks-n si jala al final
-El comportamiento inestable observado para la ventana larga $L=5$ no implica necesariamente que el modelo L95-GRS o el algoritmo de asimilación estén implementados de manera incorrecta. El artículo de Haussaire y Bocquet reconoce que, al utilizar un ensamble finito de tamaño $N=20$, las covarianzas estimadas presentan errores de muestreo. Para tratar este problema, los autores utilizan el esquema de tamaño finito IEnKS-N, el cual incorpora un tratamiento equivalente a una inflación óptima asociada a los errores de muestreo, sin requerir el ajuste manual de un factor de inflación. En contraste, la implementación utilizada en este trabajo corresponde a una versión simplificada del IEnKS, con una inflación multiplicativa prescrita mediante el parámetro $\lambda$. Además, los resultados del artículo se obtienen mediante corridas mucho más largas y promedios estadísticos después de un periodo de \textit{burn-in}, mientras que los experimentos realizados aquí usan una sola semilla, un número reducido de ciclos de asimilación y una ventana temporal limitada. Por ello, los picos de RMSE y la degradación observada para $L=5$ pueden estar asociados a errores de muestreo, a la no linealidad de la química, a la duración corta del experimento, a la aproximación numérica del IEnKS o a una combinación de estos factores. En consecuencia, se propone utilizar ventanas más cortas, como $L=1$ o $L=3$, y explorar valores moderados de inflación, por ejemplo $\lambda=1.02$ o $\lambda=1.04$, antes de emplear una ventana de 30~h. Esta decisión no reproduce exactamente el esquema IEnKS-N del artículo, pero permite realizar un experimento estable y consistente con los objetivos del proyecto, manteniendo explícita esta limitación en la discusión de resultados \cite{Haussaire2016}.
+
 
 \section{Conclusiones}
+
 
 \section{Apendice A: Probabilidad y Estadística}
 
