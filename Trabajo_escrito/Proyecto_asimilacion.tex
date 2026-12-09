@@ -23,7 +23,7 @@
 
 % \section{Resumen}
 \begin{abstract}
-    La importancia de la asimilación de datos radica en estimar el estado de una variable que no se conoce a partir de otra observada, y todo esto de manera óptima. Se busca con el modelo de prueba L95-GRS probar el esquema de asimilación por IEnKF y IEnKS, además de ver si es óptimo para parámetros aptos para la CDMX. Implementamos los métodos antes mencionados para poder replicar el método que los autores J.M. Haussaire y M. Bocquet usaron para estudiar este sistema de química atmosférica. Gracias a los códigos proporcionados en el artículo fuimos capaces de llegar a resultados similares. (QFaltan los resultados de la otra gráfica)
+    La asimilación de datos permite estimar de manera óptima el estado de un sistema dinámico mediante la combinación de modelos y observaciones disponibles. En este trabajo se evalúa el desempeño de los esquemas iterativos de asimilación por ensambles el (IEnKF) y el (IEnKS)aplicados al modelo acoplado de química atmosférica Lorenz95-GRS. En la primera parte, se validó la implementación numérica replicando experimentos de referencia de la literatura, obteniendo resultados consistentes. Posteriormente, se adaptaron los parámetros del modelo a las condiciones de la Ciudad de México. Los experimentos muestran que, bajo una ventana de asimilación de $L = 5$ y con baja densidad de observaciones, los esquemas presentan dificultades para reducir el error cuadrático medio (RMSE). Con más observaciones sintéticas, el sistema converge adecuadamente y logra representar de forma satisfactoria la dinámica fotoquímica local. 
 \end{abstract}
 
 \section{Introducción}
