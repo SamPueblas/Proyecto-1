@@ -926,12 +926,10 @@ Finalmente, normalizamos este indicador respecto a su valor máximo, de modo que
 
 Es importante señalar que el indicador $UV_{\mathrm{proxy}}(h)$ no corresponde directamente a la tasa de fotólisis del $\mathrm{NO}_2$. Para calcular esta última de manera física sería necesario disponer de información espectral de la radiación, así como de las propiedades de absorción y del rendimiento cuántico de la reacción. Por ello, utilizamos el indicador como una aproximación del comportamiento horario de la radiación solar.
 
-Para construir el nuevo perfil de $k_3(t)$, conservamos el valor máximo del perfil original del modelo,
-
-$$
-k_{3,\max}=0.0103804
-$$
-
+Para construir el nuevo perfil de $k_3(t)$, conservamos el valor máximo del perfil original del modelo
+$
+k_{3,\max}=0.0103804,
+$
 y lo multiplicamos por el indicador relativo de radiación obtenido para la Ciudad de México:
 
 $$
@@ -948,9 +946,7 @@ $$
 
 Así, el parámetro empleado en las simulaciones queda definido a partir del perfil horario de radiación de la Ciudad de México, manteniendo el factor de conversión de la implementación original.
 
-En conclusión, la adaptación de $k_3(t)$ consiste en conservar la magnitud máxima del perfil original y modificar su comportamiento horario utilizando como referencia las mediciones de radiación UVA y UVB de la REDMET. Esto permite representar de manera aproximada el ciclo diario de radiación de la Ciudad de México, aunque no constituye una recalibración fotoquímica directa de la tasa de fotólisis.
-
-
+Con ello, los parámetros adaptados para el caso de estudio fueron los siguientes:
 
 \begin{table}[h!]
     \centering
@@ -959,7 +955,6 @@ En conclusión, la adaptación de $k_3(t)$ consiste en conservar la magnitud má
         \textbf{Parámetro} & \textbf{Modelo original} & \textbf{Adaptación CDMX} \\
         \hline
         $k_3(t)$ & Perfil del 21 de marzo & Perfil UVA/UVB de CDMX \\
-        Máximo de $k_3$ antes de conversión & 0.0103804 & 0.0103804 \\
         Temperatura de $k_{1,\mathrm{def}}$ & 300 K & 293.89 K \\
         $E_{\mathrm{NOx}}$ & 1.35 ppb/L95 & 867.7895 ppb/L95 \\
         $E_{\mathrm{ROC}}$ & 0.1175 ppb/L95 & 4294.88 ppb/L95 \\
@@ -976,6 +971,35 @@ En conclusión, la adaptación de $k_3(t)$ consiste en conservar la magnitud má
 
 
 \section{Resultados}
+Tras implementar el modelo utilizando los parámetros y el código proporcionados por \cite{Haussaire2016}, se obtuvo la gráfica presentada en la Figura 3.
+
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=1\linewidth]{Figures/figure8_sin_normalizar.png}
+    \caption{RMSE del sistema L95-GRS para el método IEnKS, considerando tres longitudes de ventana de asimilación de datos.}
+    \label{fig:placeholder}
+\end{figure}
+
+En la figura se observa que el RMSE del modelo disminuye conforme aumenta el número de observaciones, comportamiento que se mantiene para las tres longitudes de ventana de asimilación consideradas ($L=0$, $L=1$ y $L=3$). Si bien, debido a diversos factores que se analizarán en la sección de discusión, no fue posible reproducir en su totalidad los resultados presentados en la Figura 8 del artículo de \cite{Haussaire2016}, nuestra implementación conserva la tendencia observada en dicho trabajo. Esto constituye un resultado favorable y respalda la viabilidad de adaptar el modelo para su aplicación al caso de estudio de la Ciudad de México.
+
+De este modo, al utilizar los parámetros adaptados a nuestro caso de estudio, las gráficas resultantes fueron las figuras 4 y 5:
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=1\linewidth]{Figures/lolll.png}
+    \caption{RMSE sin normalizar del sistema L95-GRS para el método IEnKS, considerando tres longitudes de ventana de asimilación de datos y los parámetros de la CDMX.}
+    \label{fig:placeholder}
+\end{figure}
+
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=1\linewidth]{Figures/iojk.png}
+    \caption{RMSE normalizado del sistema L95-GRS para el método IEnKS, considerando tres longitudes de ventana de asimilación de datos y los parámetros de la CDMX.}
+    \label{fig:placeholder}
+\end{figure}
+
+Como podemos observar, ambas mediciones del RMSE disminuyen al contemplarse mayor número de observaciones químicas. En el caso no normalizado, el RMSE presenta mayor inestabilidad y valores más elevados al contemplar menos de 8 observaciones, siendo la ventana de longitud $L=5$ la que presenta picos más altos, además de tener diferencias notorias con el resto, cuyos resultados fueron más estables.
+En contraste, los resultados del RMSE normalizado mostraron diferencias menos abruptas entre las longitudes de las ventanas de asimilación, teniendo un comportamiento más uniforme entre ellas. A pesar de esto, las mediciones siguen siendo altas al contemplar menos de 8 observaciones y la tendencia a estabilizarse con mayor número de observaciones se mantiene.
+
 
 \section{Discusión}
 % puede camnbiar el el ienks-n si jala al final
