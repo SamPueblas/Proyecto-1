@@ -170,7 +170,7 @@ def asm_method(L_, E_base_, Y_obs, H_obs, R_inv, obs_cells):
                 y_list.append(Y_obs[t_obs])
                 R_inv_list.append(R_inv)
 
-            E, _, _ = method.local_ienks_n_cycle(
+            E, _, _ = method.local_ienks_cycle(
                 E,
                 M_step,
                 H_list,
