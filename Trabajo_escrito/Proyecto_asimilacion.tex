@@ -680,23 +680,6 @@ Un cambio que se hizo para la buena implementación fue fijar model.time en la h
 $k3\_def$ usa $int(time*120)\%24$; acumular model.time += Dt produce valores como 523.9999 y desplaza la fotólisis una hora entre verdad y ensamble. Entonces usamos el centro de la hora para el indice.
 
 
-\begin{figure}
-    \centering
-    \includegraphics[width=0.9\linewidth]{Figures/Figure_8.png}
-    \caption{Análisis de los errores cuadráticos medios (RMSE) del filtrado para las variables del modelo L95-GRS, en función del número de observaciones de concentración, para el método IEnKS con tres longitudes de ventana de asimilación de datos (DAW).}
-    \label{fig:placeholder}
-\end{figure}
-
-
-
-Debido al poder computacional no hicimos tantos ciclos de asimilación, y ventanas pequeñas por lo que no reproduce el comportamiento estable de la Fig. 8, al cien porciento pero si podemos dar el visto bueno a la implementación pues vemos que entre más observaciones el RMSE va disminuyendo. El artículo usa $N=20$, observaciones cada 6 h y el IEnKS de tamaño finito, IEnKS-N, que incorpora un tratamiento de los errores de muestreo equivalente a una inflación óptima; además, calcula estadísticas sobre corridas de aproximadamente $10^5\Delta t$ y descarta un burn-in de $5\times10^3\Delta t$. Nosotros usamos una implementación simplificada de IEnKS con $\lambda=1.035$, una sola semilla, 180 h de simulación, 60 ciclos de asimilación y burn-in de 10 ciclos , por lo que los resultados de $L=5$ deben considerarse exploratorios y no una reproducción cuantitativa del artículo.
-
-\begin{figure}
-    \centering
-    \includegraphics[width=0.9\linewidth]{Figures/figure8_sin_normalizar.pdf}
-    \caption{Análisis del RMSE del sistema L95-GRS, para el método IEnKS con tres longitudes de ventana de asimilación de datos (DAW) sin normalizar el RMSE}
-    \label{fig:placeholder}
-\end{figure}
 
 
 
@@ -893,8 +876,11 @@ E_{\mathrm{ROC,L95}}
 \]
 
 \subsection{Adaptación de parámetros al modelo}
-%Introducción idk
-Con ello, es importante destacar que el código dado por \cite{Haussaire2016}, trabaja con una relación explicita entre las emisiones de NO y $\text{NO}_2$ para la representación total de $\text{NO}_x$. Ahora bien, en el inventario del SEDEMA utilizado en este proyecto se midieron únicamente las emisiones de $\text{NO}_x$, sin hacer distinción entre cuántas de estas emisiones corresponden a las de NO y cuántas a las de $\text{NO}_2$, por lo que en la implementación del modelo se mantuvo la relación que usaron los autores originalmente, siendo del $90\%$ para NO y del $10\%$ para $\text{NO}_2$.
+Para adaptar el modelo L95-GRS a las condiciones atmosféricas de la Ciudad de México, fue necesario identificar los parámetros relacionados con la química atmosférica y los procesos que intervienen en la formación de ozono, cuyos valores dependen de las condiciones particulares de cada región. Para ello, se utilizaron datos del inventario de emisiones de la SEDEMA y registros de radiación solar de la REDMET, con el propósito de sustituir o ajustar los valores originales del modelo. 
+
+Con ello, es importante destacar que el código dado por \cite{Haussaire2016}, trabaja con una relación explicita entre las emisiones de NO y $\text{NO}_2$ para la representación total de $\text{NO}_x$. Ahora bien, en el inventario del SEDEMA consultado en este proyecto se midieron únicamente las emisiones de $\text{NO}_x$, sin hacer distinción entre cuántas de estas corresponden a las de NO y cuántas a las de $\text{NO}_2$. Por ende, en la implementación del modelo se mantuvo la relación que usaron los autores originalmente, siendo del $90\%$ para NO y del $10\%$ para $\text{NO}_2$.
+
+En adición, los parámetros de temperatura, $E_{\text{NO}_x}$ y $E_{ROC}$ también fueron adaptados a las condiciones de la Ciudad de México, utilizando los valores obtenidos en la sección de método, siendo estos 293.89 K, 867.7895 ppb/L95 y 4924.88 ppb/L95 respectivamente.
 
 Asimismo, el parámetro $k_3(t)$ representa la tasa de fotólisis del dióxido de nitrógeno ($\mathrm{NO}_2$) en la implementación original. En el mecanismo químico del modelo, este parámetro controla la reacción mediante la cual el $\mathrm{NO}_2$ absorbe radiación y se disocia en monóxido de nitrógeno ($\mathrm{NO}$) y oxígeno atómico:
 
@@ -975,7 +961,7 @@ Con ello, los parámetros adaptados para el caso de estudio fueron los siguiente
 
 
 \section{Resultados}
-Tras implementar el modelo utilizando los parámetros y el código proporcionados por \cite{Haussaire2016}, se obtuvo la gráfica presentada en la Figura 3.
+Tras implementar el modelo utilizando los parámetros y el código proporcionados por \cite{Haussaire2016}, para el caso de prueba se obtuvo la gráfica presentada en la Figura 2.
 
 \begin{figure}[h!]
     \centering
@@ -984,31 +970,45 @@ Tras implementar el modelo utilizando los parámetros y el código proporcionado
     \label{fig:placeholder}
 \end{figure}
 
-En la figura se observa que el RMSE del modelo disminuye conforme aumenta el número de observaciones, comportamiento que se mantiene para las tres longitudes de ventana de asimilación consideradas ($L=0$, $L=1$ y $L=3$). Si bien, debido a diversos factores que se analizarán en la sección de discusión, no fue posible reproducir en su totalidad los resultados presentados en la Figura 8 del artículo de \cite{Haussaire2016}, nuestra implementación conserva la tendencia observada en dicho trabajo. Esto constituye un resultado favorable y respalda la viabilidad de adaptar el modelo para su aplicación al caso de estudio de la Ciudad de México.
+En esta se observa que el RMSE del modelo disminuye conforme aumenta el número de observaciones, comportamiento que se mantiene para las tres longitudes de ventana de asimilación consideradas ($L=0$, $L=1$ y $L=3$). Si bien, debido a diversos factores que se analizarán en la sección de discusión, no fue posible reproducir en su totalidad los resultados presentados en la Figura 8 del artículo de \cite{Haussaire2016}, nuestra implementación conserva la tendencia observada en dicho trabajo. Esto constituye un resultado favorable y respalda la viabilidad de adaptar el modelo para su aplicación al caso de estudio de la Ciudad de México.
 
-De este modo, al utilizar los parámetros adaptados a nuestro caso de estudio, las gráficas resultantes fueron las figuras 4 y 5:
+De este modo, al utilizar los parámetros adaptados a nuestro caso de estudio, las gráficas resultantes fueron las figuras 3 y 4:
 \begin{figure}[h!]
     \centering
-    \includegraphics[width=1\linewidth]{Figures/lolll.png}
+    \includegraphics[width=0.82\linewidth]{Figures/lolll.png}
     \caption{RMSE sin normalizar del sistema L95-GRS para el método IEnKS, considerando tres longitudes de ventana de asimilación de datos y los parámetros de la CDMX.}
     \label{fig:placeholder}
 \end{figure}
 
 \begin{figure}[h!]
     \centering
-    \includegraphics[width=1\linewidth]{Figures/iojk.png}
+    \includegraphics[width=0.82\linewidth]{Figures/iojk.png}
     \caption{RMSE normalizado del sistema L95-GRS para el método IEnKS, considerando tres longitudes de ventana de asimilación de datos y los parámetros de la CDMX.}
     \label{fig:placeholder}
 \end{figure}
 
-Como podemos observar, ambas mediciones del RMSE disminuyen al contemplarse mayor número de observaciones químicas. En el caso no normalizado, el RMSE presenta mayor inestabilidad y valores más elevados al contemplar menos de 8 observaciones, siendo la ventana de longitud $L=5$ la que presenta picos más altos, además de tener diferencias notorias con el resto, cuyos resultados fueron más estables.
-En contraste, los resultados del RMSE normalizado mostraron diferencias menos abruptas entre las longitudes de las ventanas de asimilación, teniendo un comportamiento más uniforme entre ellas. A pesar de esto, las mediciones siguen siendo altas al contemplar menos de 8 observaciones y la tendencia a estabilizarse con mayor número de observaciones se mantiene.
+Como podemos observar, ambas mediciones del RMSE disminuyen al contemplarse mayor número de observaciones químicas. En el caso no normalizado (Figura 3), el RMSE presenta mayor inestabilidad y valores más elevados al contemplar menos de 8 observaciones, siendo la ventana de longitud $L=5$ la que presenta picos más altos, además de tener diferencias notorias con el resto, cuyos resultados fueron más estables.
+
+Por otra parte, el RMSE normalizado (Figura 4) presenta una tendencia similar, aunque con diferencias menos pronunciadas entre las distintas longitudes de ventana. En particular, se observa que las curvas tienden a converger al incrementar el número de observaciones, lo que indica que el comportamiento general de las estimaciones es consistente entre las configuraciones consideradas.
+
+Finalmente, se observa que la reducción del RMSE no ocurre de manera uniforme para todas las variables químicas y meteorológicas. Algunas presentan fluctuaciones más pronunciadas cuando se dispone de pocas observaciones, mientras que otras muestran una disminución más gradual. No obstante, la tendencia general se mantiene para las variables consideradas, mostrando el efecto de incorporar información observacional en la estimación del estado del sistema.
 
 
 \section{Discusión}
+En primer lugar, debido a las limitaciones de cómputo, no fue posible realizar un número de ciclos de asimilación ni simulaciones de la misma extensión que los empleados en el artículo. Por esta razón, no se logró reproducir completamente el comportamiento estable presentado en la Figura 8 de dicho trabajo.
+
+Es importante señalar que en el artículo los autores observaron que el tamaño finito del ensamble generaba errores de muestreo que requerían ajustar la inflación, por lo que decidieron utilizar la variante de tamaño finito del IEnKS, denominada IEnKS-N, evitando así la necesidad de dicha calibración, pues esta incorpora un tratamiento de los errores de muestreo equivalente a una inflación óptima. Además, los autores calculan sus estadísticas a partir de simulaciones de aproximadamente \(10^5\Delta t\), descartando un periodo inicial (burn-in) de \(5\times10^3\Delta t\). 
+
+En contraste, nuestro trabajo utiliza una implementación simplificada del IEnKS, con un factor de inflación \(\lambda=1.08\), una sola semilla aleatoria, un ensamble de 50 miembros y un intervalo de observación de 6 h. Asimismo, se realizaron 120 h de simulación, correspondientes a 20 ciclos de asimilación, de los cuales se descartaron los primeros 4 como periodo de burn-in, dejando 16 ciclos para la evaluación del RMSE. Adicionalmente, se empleó un periodo de spin-up de 500 h para la estabilización de la trayectoria de referencia. Estas diferencias en la configuración experimental y en el tratamiento de los errores de muestreo deben considerarse al comparar ambos resultados, en particular, los resultados obtenidos para \(L=5\).
+
+Por otra parte, el incremento del RMSE cuando se dispone de un número reducido de observaciones puede explicarse por la limitada información que estas proporcionan al sistema para corregir sus estimaciones. En estas condiciones, el modelo depende en mayor medida de la evolución de su propia dinámica, por lo que los errores presentes en el estado estimado pueden propagarse y amplificarse durante la integración. Esto resulta particularmente relevante en el modelo L95-GRS, cuya componente meteorológica presenta un comportamiento caótico y cuyo sistema químico está acoplado a dicha dinámica. 
+
+De forma consecuente, al incrementar el número de observaciones, se dispone de mayor información para corregir las estimaciones del modelo, reduciendo así las discrepancias respecto al estado de referencia. Finalmente, el error tiende a estabilizarse, pues la incorporación de observaciones adicionales produce mejoras cada vez menos pronunciadas.
+
 
 
 \section{Conclusiones}
+Los resultados muestran que la disponibilidad de información observacional desempeña un papel importante en la calidad de las estimaciones, especialmente cuando se trabaja con un número reducido de observaciones. Asimismo, la tendencia decreciente del RMSE permite identificar el beneficio de incorporar información adicional al proceso de asimilación. De esta manera, el experimento permite evaluar, dentro de las condiciones y limitaciones de nuestra implementación, cómo la cantidad de información disponible influye en la capacidad del modelo para estimar la evolución de las variables meteorológicas y químicas.
 
 
 \section{Apendice A: Probabilidad y Estadística}
