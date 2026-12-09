@@ -8,7 +8,7 @@ import assimilation2 as method  # Ajusta al nombre de tu módulo
 N_ens = 20
 obs_interval_hours = 6
 total_hours = 180       # 50 ciclos (2.5x más muestra que antes)
-burn_in_hours = 36     # 10 ciclos de estabilización, 40 ciclos evaluados
+burn_in_hours = 60      # 10 ciclos de estabilización, 40 ciclos evaluados
 L = [0, 1, 5]
 n_obs = [2, 4, 8]    # 4 densidades representativas
 r_loc = 4.0             # Radio de localización Gaspari-Cohn (en celdas)
