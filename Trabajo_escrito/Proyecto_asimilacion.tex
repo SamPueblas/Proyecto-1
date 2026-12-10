@@ -261,7 +261,7 @@ Según Asch et al. (2016), los métodos de asimilación de datos se clasifican e
     Estos métodos tienen sus cimientos en la inferencia bayesiana y, en comparación de los métodos variacionales donde se busca optimizar una trayectoria con las observaciones, en los estadísticos el estado de un sistema se actualiza paso a paso, calculando la incertidumbre cada que hay una nueva medición. Los principales son:
 
     \begin{itemize}
-        \item \textbf{Interpolación óptima (2022)}
+        \item \textbf{Interpolación óptima}
         
         En esta resolvemos el modelo en la predicción:
         $$
@@ -269,9 +269,9 @@ Según Asch et al. (2016), los métodos de asimilación de datos se clasifican e
         $$
         Y se actualiza el estado del modelo utilizando un matriz de covarianza del error previo que permanece constante. Además, en el caso lineal, la interpolación es equivalente al método 3D-Var.
         
-        \item \textbf{Filtro de Kalman (asch)}
+        \item \textbf{Filtro de Kalman}
         
-        Siendo fundamental para el proyecto presente, este método parte del \textit{background}, con el cual realiza un pronóstico. Posteriormente se hará un análisis óptimo usando este último y las mediciones disponibles, considerando las incertidumbres de cada una. Asimismo, existen diferentes enfoques, como los que se muestran a continuación y que serán desarrollados a profundiad en el siguiente capítulo:
+        Según \cite{asch2016data} y siendo fundamental para el proyecto presente, este método parte del \textit{background}, con el cual realiza un pronóstico. Posteriormente se hará un análisis óptimo usando este último y las mediciones disponibles, considerando las incertidumbres de cada una. Asimismo, existen diferentes enfoques, como los que se muestran a continuación y que serán desarrollados a profundidad en el siguiente capítulo:
 
         \begin{itemize}
             \item \textbf{Ensambles}
@@ -286,9 +286,9 @@ Según Asch et al. (2016), los métodos de asimilación de datos se clasifican e
         
     \end{itemize}
 
-    \item \textbf{Híbridos (asch)}
+    \item \textbf{Híbridos}
     
-    Estos son aquellos que combinan procesos estadísticos propios de otros métodos como OI, 3D-Var o 4D-Var, con estadísticas de errores dependientes del flujo generadas por un EnKF. De este modo, las covarianzas de error se hibridan, permitiendo que ambos métodos se beneficien mutuamente de sus respectivas ventajas. 
+    Estos son aquellos que combinan procesos estadísticos propios de otros métodos como OI, 3D-Var o 4D-Var, con estadísticas de errores dependientes del flujo generadas por un EnKF. De este modo, las covarianzas de error se hibridan, permitiendo que ambos métodos se beneficien mutuamente de sus respectivas ventajas (\cite{asch2016data}). 
 \end{itemize}
 
 
@@ -587,8 +587,8 @@ Las concentraciones evolucionan según la ecuación diferencial acoplada de adve
 
 \subsection{Problema de contaminación atmosférica en México}
 
-\subsubsection{Contaminación atmosferíca en la CDMX}
- Durante los siglos XIX y XX, las densas cantidades de humo que emanaban de las fábricas representaban un símbolo de progreso y poder económico (cita de Davis y Henderson, 2011). En el siglo XXI, la contaminación constituye uno de los problemas más importantes a los que se enfrentan las ciudades industrializadas.
+\subsubsection{Contaminación atmosférica en la CDMX}
+ Durante los siglos XIX y XX, las densas cantidades de humo que emanaban de las fábricas representaban un símbolo de progreso y poder económico (\cite{DavisHenderson2011}). En el siglo XXI, la contaminación constituye uno de los problemas más importantes a los que se enfrentan las ciudades industrializadas.
 
 En la región centro-sur de México se alza su capital, la Ciudad de México, como uno de los centros urbanos más grandes de América y el mundo. Con casi 23 millones de habitantes en su zona metropolitana, esta región ha experimentado una motorización masiva en las últimas décadas, lo que se ha traducido en un deterioro ambiental desmedido. El aumento del número de vehículos ha contribuido a consolidar un entorno urbano orientado al automóvil, en el que las emisiones del transporte terrestre constituyen una de las principales fuentes de contaminación atmosférica. De acuerdo con Nava (2008), estas emisiones representan la principal causa de la mala calidad del aire en la zona metropolitana para la mayoría de los contaminantes.
 
@@ -599,7 +599,7 @@ Este panorama muestra que la contaminación atmosférica en la Ciudad de México
 En este sentido, la Ciudad de México representa un caso de interés para estudiar y modelar la contaminación atmosférica, debido a la magnitud de su población, la intensidad de las actividades urbanas y la relevancia de las emisiones provenientes del transporte.
 
 \subsubsection{Ozono troposférico y su formación}
-Un contaminante se define como una sustancia cuya concentración en el ambiente supera los niveles presentes de manera natural y que, debido a su magnitud, puede producir efectos adversos en el medioambiente (LGEEPA, 2014, mencionar que está citado del artículo de Victor Hugo). Ahora bien, a la hora de evaluar la calidad del aire, existen múltiples sustancias que deterioran su calidad y pueden tener un impacto negativo en la salud, como el monóxido de carbono, el dióxido de azufre, el plomo, el dióxido de nitrógeno y el ozono, el cual será un objeto de estudio en el proyecto presente (SSA, 2014).
+Un contaminante se define como una sustancia cuya concentración en el ambiente supera los niveles presentes de manera natural y que, debido a su magnitud, puede producir efectos adversos en el medioambiente (\cite{GarciaReynoso2023}). Ahora bien, a la hora de evaluar la calidad del aire, existen múltiples sustancias que deterioran su calidad y pueden tener un impacto negativo en la salud, como el monóxido de carbono, el dióxido de azufre, el plomo, el dióxido de nitrógeno y el ozono, el cual será un objeto de estudio en el proyecto presente (\cite{SSA2014}).
 
 Podemos definir al ozono como un compuesto formado por 3 átomos de oxígeno ($O_3$). Se encuentra en estado gaseoso, es incoloro y oxida materiales que el oxígeno gaseoso común no puede. Además, es altamente dañino para el tracto respiratorio y los ojos, siendo capaz de agravar problemas cardiovasculares y respiratorios (Calderón, et. al., 2000). Asimismo, este se forma en la atmósfera y se descompone por las siguientes reacciones básicas (Jacobson, 1999):
 $$
